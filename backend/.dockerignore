@@ -1,0 +1,3 @@
+# Only ignore git and logs
+.git
+*.log

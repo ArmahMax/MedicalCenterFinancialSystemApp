@@ -1,0 +1,77 @@
+services:
+  # ----------------------------------------------------------------------------
+  # 1. MariaDB Database Service (Port 3308 to avoid conflicts with 3306/3307)
+  # ----------------------------------------------------------------------------
+  db:
+    image: mariadb:11
+    container_name: nbh_finance_db
+    restart: always
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_PASSWORD:-NarhBitaSecure2026!}
+      MARIADB_DATABASE: ${DB_NAME:-narhbita_finance_db}
+      MARIADB_USER: ${DB_USER:-narhbita_admin}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-NarhBitaSecure2026!}
+    ports:
+      - "${DB_PORT:-3308}:3306"
+    volumes:
+      - nbh_mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping -h localhost -u root -p${DB_PASSWORD:-NarhBitaSecure2026!}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - narhbita_network
+
+  # ----------------------------------------------------------------------------
+  # 2. Node.js + TypeScript Backend Service
+  # ----------------------------------------------------------------------------
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: nbh_finance_backend
+    restart: always
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: 4000
+      DATABASE_URL: mysql://${DB_USER:-narhbita_admin}:${DB_PASSWORD:-NarhBitaSecure2026!}@db:3306/${DB_NAME:-narhbita_finance_db}
+      JWT_SECRET: ${JWT_SECRET:-nbh_finance_super_secret_jwt_key_2026_ghana_hospital}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3050}
+    ports:
+      - "4000:4000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - narhbita_network
+
+  # ----------------------------------------------------------------------------
+  # 3. Frontend Web Portal Service (Port 3050)
+  # ----------------------------------------------------------------------------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: nbh_finance_frontend
+    restart: always
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: 3050
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000/api}
+      NEXT_PUBLIC_FACILITY_NAME: ${NEXT_PUBLIC_FACILITY_NAME:-Narh-Bita Hospital}
+    ports:
+      - "3050:3050"
+    depends_on:
+      - backend
+    networks:
+      - narhbita_network
+
+volumes:
+  nbh_mariadb_data:
+    name: nbh_mariadb_data
+
+networks:
+  narhbita_network:
+    name: narhbita_network
+    driver: bridge

@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Narh-Bita Hospital • Financial Management System (HFMS)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    @media print {
+      body * { visibility: hidden; }
+      #printable-receipt, #printable-receipt * { visibility: visible; }
+      #printable-receipt { position: absolute; left: 0; top: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased min-h-screen flex flex-col">
+
+  <!-- Top Notification & Persona Switcher Bar -->
+  <div class="bg-slate-900 text-slate-200 text-xs px-4 py-2 flex flex-wrap items-center justify-between border-b border-slate-800">
+    <div class="flex items-center gap-2">
+      <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800 font-medium">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        MariaDB Container Live (Port 3308)
+      </span>
+      <span class="text-slate-400">|</span>
+      <span class="text-slate-300 font-semibold">Narh-Bita Hospital Portal</span>
+      <span class="text-slate-500">• Tema, Community 4, Greater Accra</span>
+    </div>
+
+    <!-- Active Persona Switcher -->
+    <div class="flex items-center gap-2 mt-1 sm:mt-0">
+      <span class="text-slate-400">Switch Persona:</span>
+      <select id="persona-select" onchange="changePersona(this.value)" class="bg-slate-800 border border-slate-700 text-white rounded px-2.5 py-1 text-xs focus:ring-1 focus:ring-emerald-500 outline-none">
+        <option value="nbh.cashier">Kwame Mensah — Senior Cashier</option>
+        <option value="nbh.finance">Victoria Mensah — Head of Finance</option>
+        <option value="nbh.claims">Akosua Boadi — Claims Officer</option>
+        <option value="nbh.biomed">Eng. Kwabena Boateng — Chief Biomed Eng</option>
+        <option value="nbh.admin">Dr. Emmanuel Addo — Medical Director</option>
+        <option value="nbh.auditor">Margaret Hamilton — Internal Auditor</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Main Navigation Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white shadow-md shadow-emerald-500/20">
+          <i data-lucide="cross" class="w-6 h-6 stroke-[2.5]"></i>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-slate-900 text-lg tracking-tight leading-tight">NARH-BITA HOSPITAL</h1>
+          <p class="text-xs text-slate-500 font-medium tracking-wide">FINANCIAL & FIXED ASSET MANAGEMENT (HFMS)</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="hidden md:flex space-x-1" id="nav-tabs">
+        <button onclick="switchTab('dashboard')" class="tab-btn active px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition text-emerald-700 bg-emerald-50 border border-emerald-200">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+        </button>
+        <button onclick="switchTab('pos')" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center gap-1.5 transition">
+          <i data-lucide="receipt" class="w-4 h-4"></i> Cashier POS
+        </button>
+        <button onclick="switchTab('claims')" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center gap-1.5 transition">
+          <i data-lucide="file-check" class="w-4 h-4"></i> Claims & NHIS
+        </button>
+        <button onclick="switchTab('assets')" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center gap-1.5 transition">
+          <i data-lucide="activity" class="w-4 h-4"></i> Fixed Assets (FAR)
+        </button>
+        <button onclick="switchTab('doctors')" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center gap-1.5 transition">
+          <i data-lucide="stethoscope" class="w-4 h-4"></i> Doctor Payouts
+        </button>
+        <button onclick="switchTab('ledger')" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center gap-1.5 transition">
+          <i data-lucide="book-open" class="w-4 h-4"></i> General Ledger & P&L
+        </button>
+      </nav>
+
+      <!-- Currency & Shift Quick Pill -->
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold">
+          <i data-lucide="clock" class="w-3.5 h-3.5"></i> Shift: Till 1 (Active)
+        </span>
+        <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 text-xs font-bold font-mono">
+          GH₵ (GHS)
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- =======================================================================
+         TAB 1: EXECUTIVE CFO DASHBOARD
+    ======================================================================== -->
+    <div id="tab-dashboard" class="space-y-6">
+      <!-- Welcome Banner -->
+      <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-950 rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 uppercase tracking-wider">Hospital Financial Overview</span>
+              <span class="text-xs text-slate-300">Financial Year 2026</span>
+            </div>
+            <h2 class="text-2xl font-black tracking-tight" id="welcome-title">Welcome, Kwame Mensah (Cashier Office)</h2>
+            <p class="text-xs text-slate-300 mt-1 max-w-xl">
+              Real-time monitoring of cash liquidity, Mobile Money merchant settlements, NHIS & HMO claims, and biomedical fixed asset valuation.
+            </p>
+          </div>
+          <div class="flex items-center gap-3">
+            <button onclick="switchTab('pos')" class="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-lg shadow-emerald-500/20 transition">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i> New Checkout Bill
+            </button>
+            <button onclick="runDepreciationEngine()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold rounded-xl text-xs flex items-center gap-1.5 transition">
+              <i data-lucide="play" class="w-4 h-4 text-emerald-400"></i> Run Depreciation
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Stat Cards Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Revenue Card -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs hover:border-emerald-300 transition">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-semibold">
+            <span>TOTAL HOSPITAL REVENUE</span>
+            <div class="p-2 rounded-lg bg-emerald-50 text-emerald-600"><i data-lucide="trending-up" class="w-4 h-4"></i></div>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span class="text-2xl font-black text-slate-900" id="kpi-revenue">GH₵ 1,182,000.00</span>
+          </div>
+          <p class="text-[11px] text-emerald-600 font-medium mt-1 flex items-center gap-1">
+            <i data-lucide="arrow-up-right" class="w-3 h-3"></i> OPD, Lab, Theatre, Pharmacy
+          </p>
+        </div>
+
+        <!-- Cash & MoMo Liquidity -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs hover:border-emerald-300 transition">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-semibold">
+            <span>CASH & MOMO LIQUIDITY</span>
+            <div class="p-2 rounded-lg bg-blue-50 text-blue-600"><i data-lucide="wallet" class="w-4 h-4"></i></div>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span class="text-2xl font-black text-slate-900" id="kpi-liquidity">GH₵ 107,000.00</span>
+          </div>
+          <p class="text-[11px] text-slate-500 font-medium mt-1">
+            Tills (GH₵22.7k) • MTN MoMo (GH₵84.3k)
+          </p>
+        </div>
+
+        <!-- Net Operating Profit -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs hover:border-emerald-300 transition">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-semibold">
+            <span>NET OPERATING INCOME</span>
+            <div class="p-2 rounded-lg bg-teal-50 text-teal-600"><i data-lucide="pie-chart" class="w-4 h-4"></i></div>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span class="text-2xl font-black text-slate-900" id="kpi-profit">GH₵ 556,000.00</span>
+          </div>
+          <p class="text-[11px] text-teal-600 font-medium mt-1">
+            47.0% Net Hospital Margin
+          </p>
+        </div>
+
+        <!-- Fixed Asset Register Value -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs hover:border-emerald-300 transition">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-semibold">
+            <span>FIXED ASSET BOOK VALUE</span>
+            <div class="p-2 rounded-lg bg-purple-50 text-purple-600"><i data-lucide="stethoscope" class="w-4 h-4"></i></div>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span class="text-2xl font-black text-slate-900" id="kpi-assets">GH₵ 775,000.00</span>
+          </div>
+          <p class="text-[11px] text-purple-600 font-medium mt-1">
+            4 Core Units (Cost GH₵1.17M)
+          </p>
+        </div>
+      </div>
+
+      <!-- Departmental Revenue & Recent Activity Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Revenue Center Breakdown -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs lg:col-span-2">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">Departmental Revenue Centers</h3>
+              <p class="text-xs text-slate-500">Breakdown of gross billing by clinical facility</p>
+            </div>
+            <span class="px-2 py-1 rounded bg-slate-100 text-slate-600 text-xs font-semibold">FY 2026</span>
+          </div>
+
+          <div class="mt-5 space-y-4" id="department-revenue-bars">
+            <!-- Dynamically Loaded -->
+            <div class="text-xs text-slate-400 py-4 text-center">Loading revenue centers...</div>
+          </div>
+        </div>
+
+        <!-- Quick Status & Alert Panel -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+          <h3 class="font-bold text-slate-900 text-sm">Clinical & Audit Alerts</h3>
+
+          <!-- Biomedical Maintenance Alert -->
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-3">
+            <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+            <div>
+              <p class="font-bold">Biomedical PPM Due</p>
+              <p class="text-amber-800 mt-0.5">Mindray BeneHeart D6 Defibrillator (A&E) flagged for scheduled maintenance.</p>
+              <button onclick="switchTab('assets')" class="text-amber-700 font-bold underline mt-1.5 block">View in HFMS Register</button>
+            </div>
+          </div>
+
+          <!-- NHIS Batch Alert -->
+          <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 flex items-start gap-3">
+            <i data-lucide="info" class="w-5 h-5 text-blue-600 shrink-0 mt-0.5"></i>
+            <div>
+              <p class="font-bold">NHIA Batch Ready for Submission</p>
+              <p class="text-blue-800 mt-0.5">October 2026 Form 1 & 2 electronic claims aggregated for vetting.</p>
+              <button onclick="switchTab('claims')" class="text-blue-700 font-bold underline mt-1.5 block">Open Claims Desk</button>
+            </div>
+          </div>
+
+          <!-- GRA Tax Notice -->
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 flex items-start gap-3">
+            <i data-lucide="shield-check" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i>
+            <div>
+              <p class="font-bold">GRA Withholding Tax (WHT)</p>
+              <p class="text-slate-600 mt-0.5">7.5% WHT deducted on all visiting doctor vouchers. Certificates ready.</p>
+              <button onclick="switchTab('doctors')" class="text-slate-900 font-bold underline mt-1.5 block">Review Payout Vouchers</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =======================================================================
+         TAB 2: CASHIER POINT OF SALE (POS) & BILLING
+    ======================================================================== -->
+    <div id="tab-pos" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+        <div>
+          <h2 class="text-xl font-black text-slate-900">Cashier POS & Checkout Console</h2>
+          <p class="text-xs text-slate-500 font-medium">Process outpatient & inpatient bills, split-payments, MTN MoMo, and print receipts</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openShiftModal()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-lg transition flex items-center gap-1.5">
+            <i data-lucide="lock" class="w-4 h-4"></i> Blind Shift Closeout
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Left 2 Cols: Patient & Order Selector -->
+        <div class="lg:col-span-2 space-y-5">
+          <!-- Step 1: Select Patient -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">1. Select Patient / Hospital Folder</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <select id="patient-select" onchange="onPatientSelected(this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:ring-2 focus:ring-emerald-500 outline-none">
+                <option value="">-- Choose Patient --</option>
+                <!-- Populated dynamically -->
+              </select>
+              <div id="patient-details-pill" class="hidden p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                <div class="font-bold text-slate-900" id="pt-name">-</div>
+                <div class="text-[11px] text-slate-500 mt-0.5" id="pt-scheme">-</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: Add Medical Services / Drugs -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">2. Add Medical Services & Medications</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-2">
+                <select id="tariff-select" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:ring-2 focus:ring-emerald-500 outline-none">
+                  <option value="">-- Choose Procedure / Consultation / Drug --</option>
+                  <!-- Populated dynamically -->
+                </select>
+              </div>
+              <div>
+                <button onclick="addCartItem()" class="w-full h-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="plus" class="w-4 h-4"></i> Add to Bill
+                </button>
+              </div>
+            </div>
+
+            <!-- Cart Table -->
+            <div class="overflow-x-auto mt-4">
+              <table class="w-full text-left text-xs border border-slate-100 rounded-xl overflow-hidden">
+                <thead class="bg-slate-50 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
+                  <tr>
+                    <th class="py-2.5 px-3">Service Code</th>
+                    <th class="py-2.5 px-3">Description</th>
+                    <th class="py-2.5 px-3">Qty</th>
+                    <th class="py-2.5 px-3 text-right">Price (GHS)</th>
+                    <th class="py-2.5 px-3 text-right">Ins. Share</th>
+                    <th class="py-2.5 px-3 text-right">Patient Co-Pay</th>
+                    <th class="py-2.5 px-3 text-center">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="cart-tbody" class="divide-y divide-slate-100 text-slate-800">
+                  <tr>
+                    <td colspan="7" class="py-6 text-center text-slate-400">No items added to this bill yet.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 1 Col: Bill Summary & Tender -->
+        <div class="space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+            <h3 class="font-bold text-slate-900 text-sm pb-2 border-b border-slate-100">Bill Breakdown</h3>
+
+            <div class="space-y-2 text-xs">
+              <div class="flex justify-between text-slate-500">
+                <span>Total Bill Value:</span>
+                <span class="font-semibold text-slate-900" id="summary-total">GH₵ 0.00</span>
+              </div>
+              <div class="flex justify-between text-blue-600">
+                <span>Insurance Share (HMO/NHIS):</span>
+                <span class="font-semibold" id="summary-insurance">GH₵ 0.00</span>
+              </div>
+              <div class="pt-2 border-t border-slate-100 flex justify-between text-sm font-black text-slate-900">
+                <span>Patient Payable (Co-Pay):</span>
+                <span class="text-emerald-600 font-mono text-base" id="summary-payable">GH₵ 0.00</span>
+              </div>
+            </div>
+
+            <!-- Payment Method -->
+            <div class="pt-3 border-t border-slate-100 space-y-2">
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Payment Method</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="selectPayMethod('CASH')" id="btn-pay-cash" class="pay-btn active p-2.5 rounded-xl border border-emerald-500 bg-emerald-50 text-emerald-800 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="banknote" class="w-4 h-4"></i> Cash
+                </button>
+                <button type="button" onclick="selectPayMethod('MTN_MOMO')" id="btn-pay-momo" class="pay-btn p-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="smartphone" class="w-4 h-4 text-amber-500"></i> MTN MoMo
+                </button>
+                <button type="button" onclick="selectPayMethod('TELECEL_CASH')" id="btn-pay-telecel" class="pay-btn p-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="phone" class="w-4 h-4 text-red-500"></i> Telecel Cash
+                </button>
+                <button type="button" onclick="selectPayMethod('POS_CARD')" id="btn-pay-card" class="pay-btn p-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="credit-card" class="w-4 h-4 text-indigo-500"></i> POS Card
+                </button>
+              </div>
+
+              <!-- MoMo Phone Input (conditional) -->
+              <div id="momo-input-wrapper" class="hidden pt-2">
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Subscriber Mobile Number</label>
+                <input type="text" id="momo-phone" placeholder="024XXXXXXX" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono outline-none focus:ring-1 focus:ring-emerald-500">
+              </div>
+            </div>
+
+            <!-- Complete Checkout Button -->
+            <button onclick="processCheckout()" id="btn-checkout" class="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold rounded-xl text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+              <i data-lucide="check-circle" class="w-5 h-5"></i> Process Payment & Print
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =======================================================================
+         TAB 3: CLAIMS & NHIS VETTING DESK
+    ======================================================================== -->
+    <div id="tab-claims" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+        <div>
+          <h2 class="text-xl font-black text-slate-900">Health Insurance & Claims Vetting Desk</h2>
+          <p class="text-xs text-slate-500 font-medium">Manage NHIS G-DRG electronic batches and private health insurance (PMHIS) reconciliation</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="generateClaimBatch('NHIS')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i> Generate NHIS Batch
+          </button>
+          <button onclick="generateClaimBatch('ACACIA')" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg transition flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i> Generate Acacia Batch
+          </button>
+        </div>
+      </div>
+
+      <!-- Batches Grid -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+        <h3 class="font-bold text-slate-900 text-sm">Active & Settled Claims Batches</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border border-slate-100 rounded-xl overflow-hidden">
+            <thead class="bg-slate-50 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
+              <tr>
+                <th class="py-3 px-4">Batch Number</th>
+                <th class="py-3 px-4">Payer Scheme</th>
+                <th class="py-3 px-4">Period</th>
+                <th class="py-3 px-4">Claims Count</th>
+                <th class="py-3 px-4 text-right">Total Claimed</th>
+                <th class="py-3 px-4 text-right">Approved Payout</th>
+                <th class="py-3 px-4 text-right">Disallowance / Deductions</th>
+                <th class="py-3 px-4 text-center">Status</th>
+                <th class="py-3 px-4 text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="claims-batch-tbody" class="divide-y divide-slate-100 text-slate-800">
+              <tr>
+                <td colspan="9" class="py-8 text-center text-slate-400">Loading claim batches...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- =======================================================================
+         TAB 4: FIXED ASSET REGISTER (HFMS - COMMED COMPLIANT)
+    ======================================================================== -->
+    <div id="tab-assets" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+        <div>
+          <h2 class="text-xl font-black text-slate-900">Hospital Fixed Asset Register (HFMS)</h2>
+          <p class="text-xs text-slate-500 font-medium">Biomedical equipment, metrology, Planned Preventive Maintenance (PPM), and FAR-GL reconciliation</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="runDepreciationEngine()" class="px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-lg transition flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="play-circle" class="w-4 h-4"></i> Run Depreciation Engine
+          </button>
+          <button onclick="loadFarGlReconciliation()" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg transition flex items-center gap-1.5">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> FAR-GL Statement
+          </button>
+        </div>
+      </div>
+
+      <!-- FAR-GL Reconciliation Banner (Collapsible/Dynamic) -->
+      <div id="fargl-reconciliation-box" class="p-5 rounded-2xl bg-gradient-to-r from-purple-950 to-slate-900 text-white shadow-md border border-purple-800">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30 uppercase">Statutory FAR-GL Balance Status</span>
+            <h3 class="text-lg font-bold mt-1">Fixed Asset Register to General Ledger Reconciliation</h3>
+            <p class="text-xs text-purple-200 mt-0.5">Section 30 statutory compliance: Comparing FAR register cost and accumulated depreciation with GL accounts 1510-01 and 1510-02.</p>
+          </div>
+          <div class="flex items-center gap-4 bg-slate-900/60 p-3 rounded-xl border border-purple-700/50">
+            <div class="text-right">
+              <span class="text-[10px] uppercase text-purple-300 font-semibold block">Net Reconciliation Variance</span>
+              <span class="text-base font-black text-emerald-400 font-mono" id="fargl-variance">GH₵ 0.00 (RECONCILED)</span>
+            </div>
+            <i data-lucide="check-check" class="w-6 h-6 text-emerald-400"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Assets Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-slate-900 text-sm">Master Clinical & Facility Asset Cards</h3>
+          <span class="text-xs text-slate-500 font-medium" id="asset-count-pill">Loading assets...</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border border-slate-100 rounded-xl overflow-hidden">
+            <thead class="bg-slate-50 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
+              <tr>
+                <th class="py-3 px-3">Asset Tag</th>
+                <th class="py-3 px-3">Equipment Name</th>
+                <th class="py-3 px-3">Department</th>
+                <th class="py-3 px-3">Custodian</th>
+                <th class="py-3 px-3 text-right">Cost Price (GHS)</th>
+                <th class="py-3 px-3 text-right">Accum. Deprec.</th>
+                <th class="py-3 px-3 text-right">Net Book Value</th>
+                <th class="py-3 px-3 text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="assets-tbody" class="divide-y divide-slate-100 text-slate-800">
+              <tr>
+                <td colspan="8" class="py-8 text-center text-slate-400">Loading asset register...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- =======================================================================
+         TAB 5: VISITING SPECIALIST & DOCTOR PAYOUTS
+    ======================================================================== -->
+    <div id="tab-doctors" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+        <div>
+          <h2 class="text-xl font-black text-slate-900">Visiting Specialist & Locum Remuneration</h2>
+          <p class="text-xs text-slate-500 font-medium">Automatic 60/40 revenue split calculation, 7.5% GRA Withholding Tax deduction, and payment advice</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="calculateDoctorPayout()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="calculator" class="w-4 h-4"></i> Calculate Dr. E. Narh Payout
+          </button>
+        </div>
+      </div>
+
+      <!-- Payout Vouchers Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+        <h3 class="font-bold text-slate-900 text-sm">Specialist Payment Vouchers & Tax Schedules</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border border-slate-100 rounded-xl overflow-hidden">
+            <thead class="bg-slate-50 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
+              <tr>
+                <th class="py-3 px-3">Voucher #</th>
+                <th class="py-3 px-3">Specialist Doctor</th>
+                <th class="py-3 px-3">Period</th>
+                <th class="py-3 px-3">Procedures</th>
+                <th class="py-3 px-3 text-right">Gross Billed</th>
+                <th class="py-3 px-3 text-right">Hospital Share (40%)</th>
+                <th class="py-3 px-3 text-right">Doctor Gross (60%)</th>
+                <th class="py-3 px-3 text-right text-red-600">GRA WHT (7.5%)</th>
+                <th class="py-3 px-3 text-right font-black text-emerald-700">Net Payable</th>
+                <th class="py-3 px-3 text-center">Status</th>
+                <th class="py-3 px-3 text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="doctors-tbody" class="divide-y divide-slate-100 text-slate-800">
+              <tr>
+                <td colspan="11" class="py-8 text-center text-slate-400">Loading doctor payouts...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- =======================================================================
+         TAB 6: GENERAL LEDGER & PROFIT & LOSS (P&L)
+    ======================================================================== -->
+    <div id="tab-ledger" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+        <div>
+          <h2 class="text-xl font-black text-slate-900">Hospital General Ledger & Financial Statements</h2>
+          <p class="text-xs text-slate-500 font-medium">Double-entry Chart of Accounts, Trial Balance, and Departmental Profit & Loss statement</p>
+        </div>
+      </div>
+
+      <!-- P&L Statement Grid -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-6">
+        <div class="border-b border-slate-200 pb-4 flex justify-between items-center">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Hospital Income Statement (Profit & Loss)</h3>
+            <p class="text-xs text-slate-500">Narh-Bita Hospital • Financial Year 2026 to Date (All values in GH₵)</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs">
+            Net Margin: 47.0%
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-xs">
+          <!-- Revenues -->
+          <div class="space-y-3">
+            <h4 class="font-bold text-slate-900 uppercase tracking-wider text-[11px] pb-1 border-b border-slate-100 text-emerald-700">
+              1. Operating Revenue Centers
+            </h4>
+            <div id="pnl-revenue-list" class="space-y-1.5 divide-y divide-slate-50">
+              <!-- Loaded dynamically -->
+            </div>
+          </div>
+
+          <!-- Expenses & Direct Costs -->
+          <div class="space-y-3">
+            <h4 class="font-bold text-slate-900 uppercase tracking-wider text-[11px] pb-1 border-b border-slate-100 text-red-700">
+              2. Cost of Services & OPEX
+            </h4>
+            <div id="pnl-expense-list" class="space-y-1.5 divide-y divide-slate-50">
+              <!-- Loaded dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Net Summary Row -->
+        <div class="pt-4 border-t-2 border-slate-900 flex justify-between items-center text-sm font-black">
+          <span class="text-slate-900">NET HOSPITAL OPERATING INCOME:</span>
+          <span class="text-emerald-700 font-mono text-lg" id="pnl-net-profit">GH₵ 556,000.00</span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- =======================================================================
+       MODAL: THERMAL PRINTABLE RECEIPT
+  ======================================================================== -->
+  <div id="receipt-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div id="printable-receipt" class="font-mono text-xs text-slate-900 space-y-3">
+        <div class="text-center border-b border-dashed border-slate-300 pb-3">
+          <h2 class="font-black text-sm">NARH-BITA HOSPITAL</h2>
+          <p class="text-[10px] text-slate-600">P.O. Box CO 1060, Community 4, Tema</p>
+          <p class="text-[10px] text-slate-600">Tel: +233 (0)303 202410 / 202411</p>
+          <p class="text-[10px] text-slate-500 font-bold mt-1">OFFICIAL PAYMENT RECEIPT</p>
+        </div>
+
+        <div class="space-y-1 text-[11px]">
+          <div class="flex justify-between"><span>Receipt #:</span><span class="font-bold" id="rcp-number">-</span></div>
+          <div class="flex justify-between"><span>Bill Ref:</span><span id="rcp-bill">-</span></div>
+          <div class="flex justify-between"><span>Date:</span><span id="rcp-date">-</span></div>
+          <div class="flex justify-between"><span>Patient:</span><span class="font-bold" id="rcp-patient">-</span></div>
+          <div class="flex justify-between"><span>Folder #:</span><span id="rcp-folder">-</span></div>
+          <div class="flex justify-between"><span>Payer:</span><span id="rcp-payer">-</span></div>
+        </div>
+
+        <div class="border-t border-b border-dashed border-slate-300 py-2 space-y-1">
+          <div class="flex justify-between font-bold">
+            <span>TOTAL AMOUNT PAID:</span>
+            <span class="text-sm font-black" id="rcp-amount">GH₵ 0.00</span>
+          </div>
+          <div class="flex justify-between text-[10px] text-slate-600">
+            <span>Payment Tender:</span>
+            <span class="font-semibold" id="rcp-tender">CASH</span>
+          </div>
+          <div class="flex justify-between text-[10px] text-slate-600" id="rcp-ref-row">
+            <span>Transaction Ref:</span>
+            <span id="rcp-ref">-</span>
+          </div>
+        </div>
+
+        <div class="text-center text-[10px] text-slate-500 pt-2 space-y-0.5">
+          <p>Cashier: Kwame Mensah (Desk 1)</p>
+          <p>Double-Entry GL Auto-Posted</p>
+          <p class="font-bold">Thank you for choosing Narh-Bita Hospital</p>
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button onclick="window.print()" class="flex-1 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="printer" class="w-4 h-4"></i> Print Receipt
+        </button>
+        <button onclick="closeReceiptModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs transition">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Client Logic -->
+  <script>
+    const API_URL = '/api';
+    let currentPersona = 'nbh.cashier';
+    let currentPatients = [];
+    let currentTariffs = [];
+    let cart = [];
+    let selectedPayMethod = 'CASH';
+
+    // Initialize UI on load
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      loadDashboard();
+      loadPatients();
+      loadTariffs();
+      loadClaimsBatches();
+      loadAssets();
+      loadDoctorPayouts();
+      loadPnlStatement();
+    });
+
+    // Tab Navigation
+    function switchTab(tabId) {
+      document.querySelectorAll('main > div').forEach(div => div.classList.add('hidden'));
+      const activeDiv = document.getElementById(`tab-${tabId}`);
+      if (activeDiv) activeDiv.classList.remove('hidden');
+
+      document.querySelectorAll('#nav-tabs .tab-btn').forEach(btn => {
+        btn.classList.remove('text-emerald-700', 'bg-emerald-50', 'border', 'border-emerald-200');
+        btn.classList.add('text-slate-600');
+      });
+
+      const activeBtn = Array.from(document.querySelectorAll('#nav-tabs .tab-btn'))
+        .find(b => b.getAttribute('onclick')?.includes(tabId));
+      if (activeBtn) {
+        activeBtn.classList.remove('text-slate-600');
+        activeBtn.classList.add('text-emerald-700', 'bg-emerald-50', 'border', 'border-emerald-200');
+      }
+
+      lucide.createIcons();
+    }
+
+    // Persona Switching
+    function changePersona(roleKey) {
+      currentPersona = roleKey;
+      const titles = {
+        'nbh.cashier': 'Welcome, Kwame Mensah (Senior Cashier)',
+        'nbh.finance': 'Welcome, Victoria Mensah (Head of Finance)',
+        'nbh.claims': 'Welcome, Akosua Boadi (Claims Officer)',
+        'nbh.biomed': 'Welcome, Eng. Kwabena Boateng (Chief Biomed Engineer)',
+        'nbh.admin': 'Welcome, Dr. Emmanuel Addo (Medical Director)',
+        'nbh.auditor': 'Welcome, Margaret Hamilton (Internal Auditor)',
+      };
+      document.getElementById('welcome-title').innerText = titles[roleKey] || 'Welcome to Narh-Bita Hospital';
+    }
+
+    // Load Dashboard Stats
+    async function loadDashboard() {
+      try {
+        const res = await fetch(`${API_URL}/ledger/pnl`);
+        const pnl = await res.json();
+        document.getElementById('kpi-revenue').innerText = `GH₵ ${pnl.revenue.total.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+        document.getElementById('kpi-profit').innerText = `GH₵ ${pnl.netProfit.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+
+        const barsContainer = document.getElementById('department-revenue-bars');
+        barsContainer.innerHTML = pnl.revenue.items.map(item => {
+          const pct = Math.min(100, (item.amount / pnl.revenue.total) * 100).toFixed(1);
+          return `
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>${item.name}</span>
+                <span class="font-mono">GH₵ ${item.amount.toLocaleString()} (${pct}%)</span>
+              </div>
+              <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                <div class="bg-emerald-500 h-2 rounded-full" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    // Load Patients
+    async function loadPatients() {
+      try {
+        const res = await fetch(`${API_URL}/billing/patients`);
+        currentPatients = await res.json();
+        const sel = document.getElementById('patient-select');
+        sel.innerHTML = '<option value="">-- Choose Patient --</option>' +
+          currentPatients.map(p => `<option value="${p.id}">${p.folderNumber} • ${p.fullName} (${p.payerScheme.name})</option>`).join('');
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function onPatientSelected(id) {
+      const p = currentPatients.find(x => x.id === id);
+      const pill = document.getElementById('patient-details-pill');
+      if (p) {
+        pill.classList.remove('hidden');
+        document.getElementById('pt-name').innerText = `${p.fullName} (${p.folderNumber})`;
+        document.getElementById('pt-scheme').innerText = `Scheme: ${p.payerScheme.name} • Policy: ${p.policyNumber || 'N/A'}`;
+      } else {
+        pill.classList.add('hidden');
+      }
+      recalcCart();
+    }
+
+    // Load Tariffs
+    async function loadTariffs() {
+      try {
+        const res = await fetch(`${API_URL}/billing/tariffs`);
+        currentTariffs = await res.json();
+        const sel = document.getElementById('tariff-select');
+        sel.innerHTML = '<option value="">-- Choose Procedure / Consultation / Drug --</option>' +
+          currentTariffs.map(t => `<option value="${t.id}">${t.code} • ${t.name} (GH₵ ${t.cashPrice})</option>`).join('');
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    // Cart Management
+    function addCartItem() {
+      const tariffId = document.getElementById('tariff-select').value;
+      if (!tariffId) return;
+      const tariff = currentTariffs.find(t => t.id === tariffId);
+      if (!tariff) return;
+
+      const existing = cart.find(c => c.tariffId === tariffId);
+      if (existing) existing.quantity++;
+      else cart.push({ tariffId: tariff.id, tariff, quantity: 1 });
+
+      recalcCart();
+    }
+
+    function removeCartItem(idx) {
+      cart.splice(idx, 1);
+      recalcCart();
+    }
+
+    function recalcCart() {
+      const ptId = document.getElementById('patient-select').value;
+      const patient = currentPatients.find(p => p.id === ptId);
+      const tbody = document.getElementById('cart-tbody');
+
+      if (cart.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-slate-400">No items added to this bill yet.</td></tr>';
+        document.getElementById('summary-total').innerText = 'GH₵ 0.00';
+        document.getElementById('summary-insurance').innerText = 'GH₵ 0.00';
+        document.getElementById('summary-payable').innerText = 'GH₵ 0.00';
+        return;
+      }
+
+      let total = 0;
+      let insTotal = 0;
+      let ptTotal = 0;
+
+      tbody.innerHTML = cart.map((item, idx) => {
+        const price = Number(item.tariff.cashPrice);
+        const lineTotal = price * item.quantity;
+        let insShare = 0;
+        let ptShare = lineTotal;
+
+        if (patient) {
+          if (patient.payerScheme.type === 'NHIS') {
+            insShare = Number(item.tariff.nhisTariff) * item.quantity;
+            ptShare = Math.max(0, lineTotal - insShare);
+          } else if (patient.payerScheme.type === 'PMHIS') {
+            insShare = lineTotal * 0.90;
+            ptShare = lineTotal * 0.10;
+          }
+        }
+
+        total += lineTotal;
+        insTotal += insShare;
+        ptTotal += ptShare;
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-mono font-bold text-slate-700">${item.tariff.code}</td>
+            <td class="py-2.5 px-3">${item.tariff.name}</td>
+            <td class="py-2.5 px-3 font-semibold">${item.quantity}</td>
+            <td class="py-2.5 px-3 text-right font-mono">GH₵ ${lineTotal.toFixed(2)}</td>
+            <td class="py-2.5 px-3 text-right font-mono text-blue-600">GH₵ ${insShare.toFixed(2)}</td>
+            <td class="py-2.5 px-3 text-right font-mono font-bold text-emerald-700">GH₵ ${ptShare.toFixed(2)}</td>
+            <td class="py-2.5 px-3 text-center">
+              <button onclick="removeCartItem(${idx})" class="text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('summary-total').innerText = `GH₵ ${total.toFixed(2)}`;
+      document.getElementById('summary-insurance').innerText = `GH₵ ${insTotal.toFixed(2)}`;
+      document.getElementById('summary-payable').innerText = `GH₵ ${ptTotal.toFixed(2)}`;
+      lucide.createIcons();
+    }
+
+    function selectPayMethod(method) {
+      selectedPayMethod = method;
+      document.querySelectorAll('.pay-btn').forEach(b => {
+        b.classList.remove('border-emerald-500', 'bg-emerald-50', 'text-emerald-800');
+        b.classList.add('border-slate-200', 'bg-white', 'text-slate-700');
+      });
+      const btn = document.getElementById(`btn-pay-${method.toLowerCase().replace('_', '')}`);
+      if (btn) {
+        btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-800');
+        btn.classList.remove('border-slate-200', 'bg-white', 'text-slate-700');
+      }
+      document.getElementById('momo-input-wrapper').classList.toggle('hidden', method !== 'MTN_MOMO' && method !== 'TELECEL_CASH');
+    }
+
+    async function processCheckout() {
+      const patientId = document.getElementById('patient-select').value;
+      if (!patientId || cart.length === 0) {
+        alert('Please select a patient and at least one billable item.');
+        return;
+      }
+
+      const cashier = await (await fetch(`${API_URL}/auth/personas`)).json();
+      const cashierId = cashier[0]?.id;
+
+      // 1. Create Bill
+      const billRes = await fetch(`${API_URL}/billing/bills`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          patientId,
+          cashierId,
+          department: 'OPD',
+          items: cart.map(c => ({ tariffId: c.tariffId, quantity: c.quantity }))
+        })
+      });
+      const bill = await billRes.json();
+
+      // 2. Pay Bill
+      const payRes = await fetch(`${API_URL}/billing/bills/${bill.id}/pay`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          cashierId,
+          method: selectedPayMethod,
+          momoPhone: document.getElementById('momo-phone')?.value || '0244123456'
+        })
+      });
+      const payResult = await payRes.json();
+
+      // Display Thermal Receipt
+      document.getElementById('rcp-number').innerText = payResult.receipt.receiptNumber;
+      document.getElementById('rcp-bill').innerText = payResult.receipt.billNumber;
+      document.getElementById('rcp-date').innerText = new Date(payResult.receipt.date).toLocaleString();
+      document.getElementById('rcp-patient').innerText = payResult.receipt.patientName;
+      document.getElementById('rcp-folder').innerText = payResult.receipt.folderNumber;
+      document.getElementById('rcp-payer').innerText = payResult.receipt.payerScheme;
+      document.getElementById('rcp-amount').innerText = `GH₵ ${payResult.receipt.amountPaid.toFixed(2)}`;
+      document.getElementById('rcp-tender').innerText = payResult.receipt.paymentMethod;
+      document.getElementById('rcp-ref').innerText = payResult.receipt.transactionRef || 'N/A';
+
+      document.getElementById('receipt-modal').classList.remove('hidden');
+
+      // Reset
+      cart = [];
+      recalcCart();
+      loadDashboard();
+    }
+
+    function closeReceiptModal() {
+      document.getElementById('receipt-modal').classList.add('hidden');
+    }
+
+    // Load Claims Batches
+    async function loadClaimsBatches() {
+      try {
+        const res = await fetch(`${API_URL}/claims/batches`);
+        const batches = await res.json();
+        const tbody = document.getElementById('claims-batch-tbody');
+
+        if (batches.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="9" class="py-6 text-center text-slate-400">No claims batches generated yet. Click "Generate NHIS Batch" to create one.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = batches.map(b => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-4 font-mono font-bold text-slate-900">${b.batchNumber}</td>
+            <td class="py-3 px-4 font-semibold text-slate-700">${b.payerScheme.name}</td>
+            <td class="py-3 px-4 text-slate-500">${b.month}/${b.year}</td>
+            <td class="py-3 px-4 text-slate-700 font-semibold">${b.claimCount} claims</td>
+            <td class="py-3 px-4 text-right font-mono font-bold text-slate-900">GH₵ ${Number(b.totalClaimed).toFixed(2)}</td>
+            <td class="py-3 px-4 text-right font-mono text-emerald-600">GH₵ ${Number(b.totalApproved).toFixed(2)}</td>
+            <td class="py-3 px-4 text-right font-mono text-red-600">GH₵ ${Number(b.totalDeductions).toFixed(2)}</td>
+            <td class="py-3 px-4 text-center">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${b.status === 'PAID' ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'}">
+                ${b.status}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-center">
+              ${b.status !== 'PAID' ? `
+                <button onclick="reconcileBatch('${b.id}')" class="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded text-[11px] font-semibold transition">
+                  Reconcile Remittance
+                </button>
+              ` : '<span class="text-slate-400 text-xs">Settled</span>'}
+            </td>
+          </tr>
+        `).join('');
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function generateClaimBatch(schemeCode) {
+      await fetch(`${API_URL}/claims/batches/generate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ payerSchemeCode: schemeCode, month: 10, year: 2026 })
+      });
+      loadClaimsBatches();
+    }
+
+    async function reconcileBatch(batchId) {
+      await fetch(`${API_URL}/claims/batches/${batchId}/reconcile`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({})
+      });
+      alert('Vetting Remittance Reconciled! Disallowances automatically booked to GL Account 6400.');
+      loadClaimsBatches();
+      loadDashboard();
+    }
+
+    // Load Fixed Assets
+    async function loadAssets() {
+      try {
+        const res = await fetch(`${API_URL}/assets`);
+        const data = await res.json();
+        document.getElementById('asset-count-pill').innerText = `${data.assets.length} Assets Registered`;
+        const tbody = document.getElementById('assets-tbody');
+
+        tbody.innerHTML = data.assets.map(a => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-3 font-mono font-bold text-slate-900">${a.assetTag}</td>
+            <td class="py-3 px-3 font-semibold text-slate-800">${a.name}</td>
+            <td class="py-3 px-3 text-slate-600">${a.department}</td>
+            <td class="py-3 px-3 text-slate-600">${a.custodianName}</td>
+            <td class="py-3 px-3 text-right font-mono font-semibold">GH₵ ${Number(a.costPrice).toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+            <td class="py-3 px-3 text-right font-mono text-slate-500">GH₵ ${Number(a.accumDepreciation).toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+            <td class="py-3 px-3 text-right font-mono font-bold text-emerald-700">GH₵ ${Number(a.bookValue).toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+            <td class="py-3 px-3 text-center">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${a.operationalStatus === 'OPERATIONAL' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                ${a.operationalStatus}
+              </span>
+            </td>
+          </tr>
+        `).join('');
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function runDepreciationEngine() {
+      const res = await fetch(`${API_URL}/assets/depreciation-run`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ periodMonth: 10, periodYear: 2026 })
+      });
+      const data = await res.json();
+      alert(`Depreciation Engine Executed Successfully!\n\nCharge: GH₵ ${data.totalDepreciationCharge}\nJournal Entry: ${data.journalEntryNumber}\nGL 6200 debited, GL 1510-02 credited.`);
+      loadAssets();
+      loadDashboard();
+    }
+
+    async function loadFarGlReconciliation() {
+      const res = await fetch(`${API_URL}/assets/reconciliation`);
+      const data = await res.json();
+      document.getElementById('fargl-variance').innerText = `GH₵ ${data.variances.netBookValueVariance.toFixed(2)} (${data.variances.isFullyReconciled ? 'RECONCILED' : 'DISCREPANCY'})`;
+      alert(`FAR-GL Statutory Reconciliation Statement:\n\nFixed Asset Register NBV: GH₵ ${data.fixedAssetRegister.netBookValue.toLocaleString()}\nGeneral Ledger Asset NBV: GH₵ ${data.generalLedger.glNetBookValue.toLocaleString()}\nVariance: GH₵ ${data.variances.netBookValueVariance}\nStatus: ${data.variances.isFullyReconciled ? '100% RECONCILED' : 'REQUIRES AUDIT ADJUSTMENT'}`);
+    }
+
+    // Load Doctor Payouts
+    async function loadDoctorPayouts() {
+      try {
+        const res = await fetch(`${API_URL}/doctors/payouts`);
+        const payouts = await res.json();
+        const tbody = document.getElementById('doctors-tbody');
+
+        if (payouts.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="11" class="py-6 text-center text-slate-400">No doctor payouts generated yet. Click "Calculate Dr. E. Narh Payout" to create one.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = payouts.map(p => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-3 font-mono font-bold text-slate-900">${p.voucherNumber}</td>
+            <td class="py-3 px-3 font-semibold text-slate-800">${p.doctorName}</td>
+            <td class="py-3 px-3 text-slate-500">${p.periodMonth}/${p.periodYear}</td>
+            <td class="py-3 px-3 text-slate-700">${p.proceduresCount} Procedures</td>
+            <td class="py-3 px-3 text-right font-mono">GH₵ ${Number(p.grossRevenue).toFixed(2)}</td>
+            <td class="py-3 px-3 text-right font-mono text-slate-500">GH₵ ${Number(p.facilityFeeGhs).toFixed(2)}</td>
+            <td class="py-3 px-3 text-right font-mono font-semibold">GH₵ ${Number(p.doctorGrossGhs).toFixed(2)}</td>
+            <td class="py-3 px-3 text-right font-mono text-red-600 font-bold">-GH₵ ${Number(p.whtAmountGhs).toFixed(2)}</td>
+            <td class="py-3 px-3 text-right font-mono font-black text-emerald-700">GH₵ ${Number(p.netPayableGhs).toFixed(2)}</td>
+            <td class="py-3 px-3 text-center">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${p.status === 'DISBURSED' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                ${p.status}
+              </span>
+            </td>
+            <td class="py-3 px-3 text-center">
+              ${p.status !== 'DISBURSED' ? `
+                <button onclick="disburseDoctorPayout('${p.id}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[11px] font-bold transition">
+                  Disburse & WHT
+                </button>
+              ` : '<span class="text-slate-400 text-xs">Settled</span>'}
+            </td>
+          </tr>
+        `).join('');
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function calculateDoctorPayout() {
+      await fetch(`${API_URL}/doctors/calculate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ doctorName: 'Dr. E. Narh (OB/GYN)', grossRevenue: 24500.00, proceduresCount: 12, consultationsCount: 45 })
+      });
+      loadDoctorPayouts();
+    }
+
+    async function disburseDoctorPayout(id) {
+      await fetch(`${API_URL}/doctors/${id}/disburse`, { method: 'POST' });
+      alert('Specialist Remuneration Disbursed via Bank Direct Deposit!\n\n7.5% GRA Withholding Tax deducted at source and credited to GRA WHT Account 2020-02.');
+      loadDoctorPayouts();
+      loadDashboard();
+    }
+
+    // Load PnL Statement
+    async function loadPnlStatement() {
+      try {
+        const res = await fetch(`${API_URL}/ledger/pnl`);
+        const pnl = await res.json();
+
+        document.getElementById('pnl-revenue-list').innerHTML = pnl.revenue.items.map(r => `
+          <div class="flex justify-between py-1.5 text-slate-700">
+            <span>${r.code} • ${r.name}</span>
+            <span class="font-mono font-semibold">GH₵ ${r.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+          </div>
+        `).join('');
+
+        const allExpenses = [...pnl.directCostOfCare.items, ...pnl.operatingExpenses.items];
+        document.getElementById('pnl-expense-list').innerHTML = allExpenses.map(e => `
+          <div class="flex justify-between py-1.5 text-slate-700">
+            <span>${e.code} • ${e.name}</span>
+            <span class="font-mono font-semibold text-red-600">GH₵ ${e.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+          </div>
+        `).join('');
+
+        document.getElementById('pnl-net-profit').innerText = `GH₵ ${pnl.netProfit.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+      } catch (e) {
+        console.error(e);
+      }
+    }
+  </script>
+</body>
+</html>

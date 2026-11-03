@@ -1,0 +1,474 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x", "debian-openssl-3.0.x"]
+}
+
+// -----------------------------------------------------------------------------
+// 1. User & Access Control (RBAC)
+// -----------------------------------------------------------------------------
+enum UserRole {
+  SUPER_ADMIN
+  MEDICAL_DIRECTOR
+  FINANCE_HEAD
+  CASHIER
+  CLAIMS_OFFICER
+  STORES_CONTROLLER
+  BIOMED_ENGINEER
+  INTERNAL_AUDITOR
+  DEPARTMENT_HEAD
+}
+
+model User {
+  id           String      @id @default(uuid())
+  username     String      @unique
+  email        String      @unique
+  passwordHash String
+  fullName     String
+  role         UserRole
+  department   String?
+  isActive     Boolean     @default(true)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  shifts       CashierShift[]
+  auditLogs    AuditLog[]
+  bills        Bill[]
+  payments     Payment[]
+}
+
+// -----------------------------------------------------------------------------
+// 2. Chart of Accounts & General Ledger (Double-Entry Engine)
+// -----------------------------------------------------------------------------
+enum AccountType {
+  ASSET
+  LIABILITY
+  EQUITY
+  REVENUE
+  EXPENSE
+}
+
+model ChartOfAccount {
+  id          String        @id @default(uuid())
+  code        String        @unique // e.g. "1010-01" (Cash Desk 1), "4100" (OPD Revenue)
+  name        String
+  type        AccountType
+  category    String        // CURRENT_ASSET, FIXED_ASSET, OPERATING_REVENUE, etc.
+  department  String?       // OPD, PHARMACY, LAB, THEATRE, ADMINISTRATION
+  balance     Decimal       @default(0.00) @db.Decimal(15, 2)
+  isActive    Boolean       @default(true)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  journalLines JournalLine[]
+}
+
+model JournalEntry {
+  id           String        @id @default(uuid())
+  entryNumber  String        @unique // e.g. "JE-2026-00012"
+  entryDate    DateTime      @default(now())
+  sourceModule String        // POS_BILLING, CLAIMS, PHARMACY_COGS, DEPRECIATION, PAYOUT
+  referenceId  String?       // Bill ID, Batch ID, or Voucher ID
+  description  String        @db.Text
+  totalAmount  Decimal       @db.Decimal(15, 2)
+  createdAt    DateTime      @default(now())
+
+  lines        JournalLine[]
+}
+
+model JournalLine {
+  id             String         @id @default(uuid())
+  journalEntryId String
+  accountId      String
+  debit          Decimal        @default(0.00) @db.Decimal(15, 2)
+  credit         Decimal        @default(0.00) @db.Decimal(15, 2)
+  costCenter     String?        // OPD, PHARMACY, LAB, THEATRE, ICU
+  createdAt      DateTime       @default(now())
+
+  journalEntry   JournalEntry   @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
+  account        ChartOfAccount @relation(fields: [accountId], references: [id])
+}
+
+// -----------------------------------------------------------------------------
+// 3. Payer Schemes, Patients & Tariffs
+// -----------------------------------------------------------------------------
+enum PayerType {
+  SELF_PAY
+  NHIS
+  PMHIS // Private Mutual Health Insurance (Acacia, Nationwide, etc.)
+  CORPORATE
+}
+
+model PayerScheme {
+  id             String     @id @default(uuid())
+  code           String     @unique // "CASH", "NHIS", "ACACIA", "NATIONWIDE", "ENTERPRISE", "GLICO"
+  name           String     // "Acacia Health Insurance"
+  type           PayerType
+  creditDays     Int        @default(30)
+  discountRate   Decimal    @default(0.00) @db.Decimal(5, 2)
+  requiresAuth   Boolean    @default(false)
+  isActive       Boolean    @default(true)
+  createdAt      DateTime   @default(now())
+
+  patients       Patient[]
+  claims         Claim[]
+  claimBatches   ClaimBatch[]
+}
+
+model Patient {
+  id             String       @id @default(uuid())
+  folderNumber   String       @unique // "NBH-2026-0182"
+  fullName       String
+  dateOfBirth    DateTime
+  gender         String       // MALE, FEMALE
+  phoneNumber    String
+  address        String?
+  ghanaCardNumber String?
+  payerSchemeId  String
+  policyNumber   String?      // Insurance ID / NHIS Membership number
+  corporateName  String?      // If corporate retainer staff
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  payerScheme    PayerScheme  @relation(fields: [payerSchemeId], references: [id])
+  bills          Bill[]
+  claims         Claim[]
+}
+
+enum ServiceCategory {
+  CONSULTATION
+  LABORATORY
+  RADIOLOGY
+  PHARMACY
+  SURGERY_THEATRE
+  WARD_ACCOMMODATION
+  NURSING_CARE
+  PHYSIOTHERAPY
+  MORTUARY
+}
+
+model Tariff {
+  id             String          @id @default(uuid())
+  code           String          @unique // "CON-001", "LAB-012", "RAD-005"
+  name           String          // "Specialist Gynaecology Consultation"
+  category       ServiceCategory
+  cashPrice      Decimal         @db.Decimal(12, 2)
+  nhisTariff     Decimal         @default(0.00) @db.Decimal(12, 2)
+  hmoTariff      Decimal         @default(0.00) @db.Decimal(12, 2)
+  doctorSharePct Decimal         @default(0.00) @db.Decimal(5, 2) // % paid to doctor if applicable
+  isActive       Boolean         @default(true)
+  createdAt      DateTime        @default(now())
+
+  billItems      BillItem[]
+}
+
+// -----------------------------------------------------------------------------
+// 4. Point of Sale (POS) Billing & Cashier Shifts
+// -----------------------------------------------------------------------------
+enum BillStatus {
+  PENDING
+  PARTIALLY_PAID
+  PAID
+  CANCELLED
+  WAIVED
+}
+
+model Bill {
+  id             String        @id @default(uuid())
+  billNumber     String        @unique // "BIL-2026-00421"
+  patientId      String
+  cashierId      String
+  attendingDoctor String?      // e.g. "Dr. E. Narh"
+  department     String        // OPD, THEATRE, LAB, PHARMACY
+  totalAmount    Decimal       @db.Decimal(12, 2)
+  insuranceShare Decimal       @default(0.00) @db.Decimal(12, 2)
+  patientPayable Decimal       @db.Decimal(12, 2)
+  paidAmount     Decimal       @default(0.00) @db.Decimal(12, 2)
+  status         BillStatus    @default(PENDING)
+  notes          String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  patient        Patient       @relation(fields: [patientId], references: [id])
+  cashier        User          @relation(fields: [cashierId], references: [id])
+  items          BillItem[]
+  payments       Payment[]
+}
+
+model BillItem {
+  id             String        @id @default(uuid())
+  billId         String
+  tariffId       String?
+  drugBatchId    String?
+  itemCode       String
+  itemName       String
+  quantity       Int           @default(1)
+  unitPrice      Decimal       @db.Decimal(12, 2)
+  totalPrice     Decimal       @db.Decimal(12, 2)
+  insuranceShare Decimal       @default(0.00) @db.Decimal(12, 2)
+  patientCoPay   Decimal       @default(0.00) @db.Decimal(12, 2)
+
+  bill           Bill          @relation(fields: [billId], references: [id], onDelete: Cascade)
+  tariff         Tariff?       @relation(fields: [tariffId], references: [id])
+  drugBatch      DrugBatch?    @relation(fields: [drugBatchId], references: [id])
+}
+
+enum PaymentMethod {
+  CASH
+  MTN_MOMO
+  TELECEL_CASH
+  AT_MONEY
+  POS_CARD
+  BANK_TRANSFER
+}
+
+model Payment {
+  id             String        @id @default(uuid())
+  receiptNumber  String        @unique // "REC-2026-00892"
+  billId         String
+  cashierId      String
+  shiftId        String?
+  method         PaymentMethod
+  amount         Decimal       @db.Decimal(12, 2)
+  momoPhone      String?       // Customer MoMo phone
+  transactionRef String?       // Teleco Trans ID or POS slip ref
+  createdAt      DateTime      @default(now())
+
+  bill           Bill          @relation(fields: [billId], references: [id])
+  cashier        User          @relation(fields: [cashierId], references: [id])
+  shift          CashierShift? @relation(fields: [shiftId], references: [id])
+}
+
+enum ShiftStatus {
+  OPEN
+  CLOSED
+}
+
+model CashierShift {
+  id              String       @id @default(uuid())
+  shiftNumber     String       @unique // "SFT-2026-0014"
+  cashierId       String
+  openedAt        DateTime     @default(now())
+  closedAt        DateTime?
+  openingFloat    Decimal      @db.Decimal(10, 2) // Cash given at start of shift
+  cashExpected    Decimal      @default(0.00) @db.Decimal(12, 2)
+  cashCounted     Decimal?     @db.Decimal(12, 2) // Blind close count
+  momoExpected    Decimal      @default(0.00) @db.Decimal(12, 2)
+  cardExpected    Decimal      @default(0.00) @db.Decimal(12, 2)
+  variance        Decimal?     @db.Decimal(10, 2)
+  status          ShiftStatus  @default(OPEN)
+  notes           String?
+
+  cashier         User         @relation(fields: [cashierId], references: [id])
+  payments        Payment[]
+}
+
+// -----------------------------------------------------------------------------
+// 5. Insurance Claims Engine (NHIS G-DRG & PMHIS HMOs)
+// -----------------------------------------------------------------------------
+enum ClaimStatus {
+  DRAFT
+  SUBMITTED
+  VETTED
+  PAID
+  DISALLOWED
+}
+
+model ClaimBatch {
+  id             String       @id @default(uuid())
+  batchNumber    String       @unique // "CLM-ACA-2026-10"
+  payerSchemeId  String
+  month          Int          // 1 - 12
+  year           Int          // 2026
+  claimCount     Int          @default(0)
+  totalClaimed   Decimal      @default(0.00) @db.Decimal(15, 2)
+  totalApproved  Decimal      @default(0.00) @db.Decimal(15, 2)
+  totalDeductions Decimal     @default(0.00) @db.Decimal(15, 2)
+  status         ClaimStatus  @default(DRAFT)
+  submissionDate DateTime?
+  settlementDate DateTime?
+  createdAt      DateTime     @default(now())
+
+  payerScheme    PayerScheme  @relation(fields: [payerSchemeId], references: [id])
+  claims         Claim[]
+}
+
+model Claim {
+  id             String       @id @default(uuid())
+  claimNumber    String       @unique // "CLM-00912"
+  batchId        String?
+  patientId      String
+  payerSchemeId  String
+  diagnosisCode  String       // ICD-10 or G-DRG (e.g. "A09.0" Gastroenteritis)
+  diagnosisName  String
+  serviceDate    DateTime     @default(now())
+  preAuthCode    String?      // Pre-Authorization Code for high cost procedures
+  totalAmount    Decimal      @db.Decimal(12, 2)
+  approvedAmount Decimal?     @db.Decimal(12, 2)
+  deductionAmount Decimal?    @db.Decimal(12, 2)
+  disallowReason String?
+  status         ClaimStatus  @default(DRAFT)
+  createdAt      DateTime     @default(now())
+
+  batch          ClaimBatch?  @relation(fields: [batchId], references: [id])
+  patient        Patient      @relation(fields: [patientId], references: [id])
+  payerScheme    PayerScheme  @relation(fields: [payerSchemeId], references: [id])
+}
+
+// -----------------------------------------------------------------------------
+// 6. Pharmacy Inventory & FEFO Costing Engine
+// -----------------------------------------------------------------------------
+model DrugItem {
+  id             String       @id @default(uuid())
+  code           String       @unique // "PHA-AMOX-500"
+  brandName      String       // "Amoxil 500mg"
+  genericName    String       // "Amoxicillin Trihydrate"
+  dosageForm     String       // CAPSULE, SYRUP, INJECTION, TABLET
+  reorderLevel   Int          @default(50)
+  totalStock     Int          @default(0)
+  createdAt      DateTime     @default(now())
+
+  batches        DrugBatch[]
+}
+
+model DrugBatch {
+  id             String       @id @default(uuid())
+  drugItemId     String
+  batchNumber    String       // "BAT-2026-X9"
+  expiryDate     DateTime     // For FEFO priority
+  quantityIn     Int
+  quantityLeft   Int
+  unitCostGhs    Decimal      @db.Decimal(10, 2) // Acquisition cost for COGS
+  unitPriceGhs   Decimal      @db.Decimal(10, 2) // Dispensary selling price
+  supplierName   String?      // "Ernest Chemists Ltd", "Tobinco"
+  createdAt      DateTime     @default(now())
+
+  drugItem       DrugItem     @relation(fields: [drugItemId], references: [id])
+  billItems      BillItem[]
+}
+
+// -----------------------------------------------------------------------------
+// 7. Fixed Asset Register & HFMS (Biomedical, PPM, Depreciation & FAR-GL)
+// -----------------------------------------------------------------------------
+enum AssetCategory {
+  BIOMEDICAL_EQUIPMENT
+  PLANT_MACHINERY
+  IT_COMPUTING
+  HOSPITAL_FURNITURE
+  MOTOR_VEHICLE
+  BUILDING_FACILITY
+}
+
+enum AssetStatus {
+  OPERATIONAL
+  REQUIRES_MAINTENANCE
+  UNDER_REPAIR
+  AWAITING_DISPOSAL
+  DISPOSED
+  WRITTEN_OFF
+}
+
+enum DepreciationMethod {
+  STRAIGHT_LINE
+  REDUCING_BALANCE
+}
+
+model FixedAsset {
+  id                 String             @id @default(uuid())
+  assetTag           String             @unique // "NBH-RAD-001" (Ultrasound)
+  name               String             // "GE Logiq e Ultrasound System"
+  serialNumber       String?
+  category           AssetCategory
+  department         String             // RADIOLOGY, THEATRE, ICU, OPD, LAB
+  locationRoom       String             // "Ultrasound Suite 1"
+  custodianName      String             // "Dr. Patrick Osei"
+  purchaseDate       DateTime
+  costPrice          Decimal            @db.Decimal(15, 2)
+  depreciationMethod DepreciationMethod @default(STRAIGHT_LINE)
+  usefulLifeYears    Int                @default(5)
+  salvageValue       Decimal            @default(0.00) @db.Decimal(15, 2)
+  accumDepreciation  Decimal            @default(0.00) @db.Decimal(15, 2)
+  bookValue          Decimal            @db.Decimal(15, 2)
+  operationalStatus  AssetStatus        @default(OPERATIONAL)
+  lastVerification   DateTime?
+  supplierName       String?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  maintenances       AssetMaintenance[]
+  transfers          AssetTransfer[]
+}
+
+model AssetMaintenance {
+  id             String       @id @default(uuid())
+  assetId        String
+  workOrderRef   String       @unique // "WO-2026-012"
+  type           String       // PPM (Preventive), CALIBRATION, BREAKDOWN_REPAIR
+  description    String       @db.Text
+  engineerName   String       // "Eng. Kwabena Boateng"
+  costGhs        Decimal      @default(0.00) @db.Decimal(10, 2)
+  status         String       // SCHEDULED, IN_PROGRESS, COMPLETED
+  scheduledDate  DateTime
+  completedDate  DateTime?
+  notes          String?
+
+  asset          FixedAsset   @relation(fields: [assetId], references: [id])
+}
+
+model AssetTransfer {
+  id             String       @id @default(uuid())
+  assetId        String
+  fromDept       String
+  toDept         String
+  fromCustodian  String
+  toCustodian    String
+  requestedDate  DateTime     @default(now())
+  completedDate  DateTime?
+  threeDayRuleMet Boolean     @default(true) // Complies with 3-day statutory handover
+  status         String       // PENDING, COMPLETED, REJECTED
+
+  asset          FixedAsset   @relation(fields: [assetId], references: [id])
+}
+
+// -----------------------------------------------------------------------------
+// 8. Visiting Specialist & Locum Remuneration Engine (7.5% WHT)
+// -----------------------------------------------------------------------------
+model DoctorPayout {
+  id             String       @id @default(uuid())
+  voucherNumber  String       @unique // "VCH-DOC-2026-031"
+  doctorName     String       // "Dr. E. Narh (OB/GYN)"
+  periodMonth    Int          // 1 - 12
+  periodYear     Int          // 2026
+  consultationsCount Int      @default(0)
+  proceduresCount    Int      @default(0)
+  grossRevenue   Decimal      @db.Decimal(15, 2) // Total billed
+  facilityFeePct Decimal      @default(40.00) @db.Decimal(5, 2) // 40% to hospital
+  facilityFeeGhs Decimal      @db.Decimal(15, 2)
+  doctorGrossGhs Decimal      @db.Decimal(15, 2) // 60% to doctor
+  whtTaxPct      Decimal      @default(7.50) @db.Decimal(5, 2) // 7.5% GRA Withholding Tax
+  whtAmountGhs   Decimal      @db.Decimal(15, 2) // Deducted at source for GRA
+  netPayableGhs  Decimal      @db.Decimal(15, 2) // Amount disbursed to doctor
+  status         String       // PENDING, APPROVED, DISBURSED
+  disbursedAt    DateTime?
+  createdAt      DateTime     @default(now())
+}
+
+// -----------------------------------------------------------------------------
+// 9. Immutable Audit Trail
+// -----------------------------------------------------------------------------
+model AuditLog {
+  id          String    @id @default(uuid())
+  userId      String?
+  action      String    // BILL_CREATED, PAYMENT_RECEIVED, SHIFT_CLOSED, ASSET_TRANSFERRED, DEPRECIATION_RUN
+  entityName  String    // Bill, Payment, FixedAsset, Claim
+  entityId    String?
+  ipAddress   String?
+  details     String?   @db.Text
+  createdAt   DateTime  @default(now())
+
+  user        User?     @relation(fields: [userId], references: [id])
+}
