@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Narh-Bita Hospital • Financial Management System (HFMS)</title>
-  <!-- Libre Baskerville & JetBrains Mono Fonts -->
+  <!-- Libre Baskerville Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Lucide Icons -->
@@ -33,12 +33,15 @@
       --danger-bg: #FEF2F2;
       --danger-border: #FCA5A5;
       --font-family: 'Libre Baskerville', Georgia, serif;
-      --font-mono: 'JetBrains Mono', monospace;
+      --font-mono: 'Libre Baskerville', Georgia, serif;
+    }
+
+    *, body, input, select, textarea, button, table, th, td, span, div, p, h1, h2, h3, h4, .font-mono {
+      font-family: 'Libre Baskerville', Georgia, serif !important;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: var(--font-family);
       background-color: var(--background);
       color: var(--text-primary);
       font-size: 13px;
@@ -48,7 +51,9 @@
       width: 100vw;
     }
 
-    .font-mono { font-family: var(--font-mono); }
+    .font-mono {
+      font-feature-settings: "tnum" 1, "lnum" 1;
+    }
 
     /* Layout Shell */
     .app-container {
