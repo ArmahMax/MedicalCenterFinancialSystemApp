@@ -15,7 +15,10 @@ authRouter.post('/login', async (req: Request, res: Response): Promise<void> => 
       return;
     }
 
-    const user = await queryOne<any>('SELECT * FROM User WHERE username = ?', [username]);
+    const user = await queryOne<any>(
+      'SELECT * FROM User WHERE username = ? OR email = ?',
+      [username, username]
+    );
 
     if (!user || !user.isActive) {
       res.status(401).json({ error: 'Invalid credentials or inactive account' });

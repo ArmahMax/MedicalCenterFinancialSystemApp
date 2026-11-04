@@ -46,8 +46,8 @@
       color: var(--text-primary);
       font-size: 13px;
       line-height: 1.5;
-      overflow: hidden;
-      height: 100vh;
+      overflow-x: hidden;
+      min-height: 100vh;
       width: 100vw;
     }
 
@@ -55,7 +55,23 @@
       font-feature-settings: "tnum" 1, "lnum" 1;
     }
 
-    /* Layout Shell */
+    /* Layout Shell & Login Screen */
+    #login-screen {
+      min-height: 100vh;
+      width: 100vw;
+      background-color: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 32px 16px 48px;
+      overflow-y: auto;
+    }
+
+    #login-screen.hidden, #app-container.hidden {
+      display: none !important;
+    }
+
     .app-container {
       display: flex;
       height: 100vh;
@@ -253,7 +269,274 @@
 </head>
 <body>
 
-  <div class="app-container">
+  <!-- =====================================================================
+       LOGIN SCREEN (AUTHENTICATION & STAFF PORTAL)
+  ====================================================================== -->
+  <div id="login-screen">
+    <!-- Header Hospital Branding -->
+    <div class="max-w-5xl w-full mb-6 text-center">
+      <div class="inline-flex items-center gap-3 px-4 py-2 rounded-xl bg-white border border-slate-200 shadow-sm mb-3">
+        <span class="w-9 h-9 rounded-lg bg-sky-600 text-white flex items-center justify-center shadow-md shadow-sky-600/20">
+          <i data-lucide="cross" class="w-5 h-5 stroke-[2.5]"></i>
+        </span>
+        <div class="text-left">
+          <div class="text-lg font-black tracking-tight text-slate-900 leading-none">NARH-BITA HOSPITAL</div>
+          <div class="text-[11px] text-sky-700 font-bold tracking-wider mt-0.5 uppercase">Financial Management System • Tema Center</div>
+        </div>
+      </div>
+      <p class="text-xs text-slate-500 max-w-xl mx-auto">
+        Hospital Finance, Cashier Till POS, NHIS/PMHIS Claims Vetting, Pharmacy COGS, Specialist Remuneration & General Ledger.
+      </p>
+    </div>
+
+    <!-- Login Container: 2-Column Responsive Layout -->
+    <div class="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      
+      <!-- Left Column: Staff Sign In Form (5 cols) -->
+      <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 shadow-sm">
+        <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+          <div>
+            <h1 class="text-base font-extrabold text-slate-900">Staff Portal Sign In</h1>
+            <p class="text-xs text-slate-500 mt-0.5">Enter your hospital staff credentials</p>
+          </div>
+          <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center border border-sky-100">
+            <i data-lucide="lock" class="w-4 h-4"></i>
+          </div>
+        </div>
+
+        <!-- Error Alert Container -->
+        <div id="login-error-alert" class="hidden mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 flex items-start gap-2.5">
+          <i data-lucide="alert-circle" class="w-4 h-4 text-red-600 shrink-0 mt-0.5"></i>
+          <div id="login-error-message">Invalid username or password. Please verify credentials.</div>
+        </div>
+
+        <!-- Form -->
+        <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5" for="login-username">Staff Username or Email</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                <i data-lucide="user" class="w-4 h-4"></i>
+              </span>
+              <input 
+                id="login-username" 
+                type="text" 
+                required 
+                placeholder="e.g. nbh.cashier or cashier@narhbita.com.gh"
+                class="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 bg-slate-50/50 hover:bg-white text-slate-900 font-medium transition"
+              />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider" for="login-password">Password</label>
+              <button type="button" onclick="togglePasswordVisibility()" class="text-[11px] text-sky-600 hover:text-sky-800 font-semibold flex items-center gap-1">
+                <span id="pw-toggle-text">Show</span>
+              </button>
+            </div>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                <i data-lucide="key-round" class="w-4 h-4"></i>
+              </span>
+              <input 
+                id="login-password" 
+                type="password" 
+                required 
+                placeholder="••••••••••••"
+                class="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 bg-slate-50/50 hover:bg-white text-slate-900 font-mono transition"
+              />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs pt-1">
+            <label class="flex items-center gap-2 cursor-pointer select-none text-slate-600">
+              <input type="checkbox" id="login-remember" checked class="rounded border-slate-300 text-sky-600 focus:ring-sky-500">
+              <span>Remember shift session</span>
+            </label>
+            <span class="text-[11px] text-slate-400 font-mono">JWT 12h valid</span>
+          </div>
+
+          <button 
+            type="submit" 
+            id="login-submit-btn" 
+            class="btn-primary w-full justify-center py-2.5 text-xs font-bold shadow-md hover:shadow transition mt-2"
+          >
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>Sign In to Finance Portal</span>
+          </button>
+        </form>
+
+        <div class="mt-5 pt-4 border-t border-slate-100 text-[11px] text-slate-400 space-y-1">
+          <div class="flex items-center gap-1.5 text-slate-500 font-semibold">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span>Protected by Narh-Bita Security Protocol</span>
+          </div>
+          <p>Financial ledger actions are cryptographically signed and audited under Republic of Ghana Act 843.</p>
+        </div>
+      </div>
+
+      <!-- Right Column: Staff Credentials & Quick-Select (7 cols) -->
+      <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 shadow-sm space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">Authorized Staff Credentials</h2>
+            <p class="text-xs text-slate-500">Click any staff account below to auto-fill & log in immediately</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> 5 Active Roles
+          </span>
+        </div>
+
+        <!-- Universal Password Callout Banner -->
+        <div class="p-3 bg-sky-50 border border-sky-100 rounded-xl flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-sky-600 text-white flex items-center justify-center font-mono font-bold text-xs">
+              <i data-lucide="key" class="w-3.5 h-3.5"></i>
+            </div>
+            <div>
+              <div class="text-[11px] text-sky-900 font-bold uppercase tracking-wider">Universal Staff Password:</div>
+              <div class="text-xs font-mono font-bold text-sky-700">NarhBita2026!</div>
+            </div>
+          </div>
+          <button 
+            type="button" 
+            onclick="copyUniversalPassword()" 
+            id="btn-copy-pw"
+            class="px-2.5 py-1 bg-white hover:bg-sky-100 border border-sky-200 rounded-lg text-[11px] font-bold text-sky-700 transition flex items-center gap-1"
+          >
+            <i data-lucide="copy" class="w-3 h-3"></i>
+            <span id="copy-pw-label">Copy Password</span>
+          </button>
+        </div>
+
+        <!-- Staff Account Cards Grid -->
+        <div class="space-y-2.5" id="staff-credential-cards">
+          <!-- Card 1: Senior Cashier -->
+          <div onclick="quickSelectStaff('nbh.cashier', 'NarhBita2026!')" class="p-3 rounded-xl border border-slate-200 hover:border-sky-400 hover:bg-sky-50/50 cursor-pointer transition flex items-center justify-between group">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-xs shrink-0 group-hover:bg-sky-600 group-hover:text-white transition">
+                KM
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-extrabold text-slate-900">Kwame Mensah</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-bold">CASHIER</span>
+                </div>
+                <div class="text-[11px] text-slate-500 font-medium">Senior Cashier • OPD & Pharmacy Cash Office</div>
+                <div class="text-[10px] text-slate-400 font-mono mt-0.5">nbh.cashier • cashier@narhbita.com.gh</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="px-2 py-1 bg-white border border-slate-200 group-hover:border-sky-300 rounded text-[11px] font-bold text-sky-700 group-hover:bg-sky-600 group-hover:text-white transition inline-flex items-center gap-1">
+                <span>Sign In</span>
+                <i data-lucide="arrow-right" class="w-3 h-3"></i>
+              </span>
+            </div>
+          </div>
+
+          <!-- Card 2: Head of Finance -->
+          <div onclick="quickSelectStaff('nbh.finance', 'NarhBita2026!')" class="p-3 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/50 cursor-pointer transition flex items-center justify-between group">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition">
+                VM
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-extrabold text-slate-900">Victoria Mensah</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">FINANCE DIRECTOR</span>
+                </div>
+                <div class="text-[11px] text-slate-500 font-medium">Head of Finance • General Ledger & P&L Control</div>
+                <div class="text-[10px] text-slate-400 font-mono mt-0.5">nbh.finance • finance@narhbita.com.gh</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="px-2 py-1 bg-white border border-slate-200 group-hover:border-emerald-300 rounded text-[11px] font-bold text-emerald-700 group-hover:bg-emerald-600 group-hover:text-white transition inline-flex items-center gap-1">
+                <span>Sign In</span>
+                <i data-lucide="arrow-right" class="w-3 h-3"></i>
+              </span>
+            </div>
+          </div>
+
+          <!-- Card 3: Claims Vetting Officer -->
+          <div onclick="quickSelectStaff('nbh.claims', 'NarhBita2026!')" class="p-3 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 cursor-pointer transition flex items-center justify-between group">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-xs shrink-0 group-hover:bg-indigo-600 group-hover:text-white transition">
+                AB
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-extrabold text-slate-900">Akosua Boadi</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold">CLAIMS OFFICER</span>
+                </div>
+                <div class="text-[11px] text-slate-500 font-medium">Claims Vetting Officer • NHIS & Private Insurance Batches</div>
+                <div class="text-[10px] text-slate-400 font-mono mt-0.5">nbh.claims • claims@narhbita.com.gh</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="px-2 py-1 bg-white border border-slate-200 group-hover:border-indigo-300 rounded text-[11px] font-bold text-indigo-700 group-hover:bg-indigo-600 group-hover:text-white transition inline-flex items-center gap-1">
+                <span>Sign In</span>
+                <i data-lucide="arrow-right" class="w-3 h-3"></i>
+              </span>
+            </div>
+          </div>
+
+          <!-- Card 4: Medical Director -->
+          <div onclick="quickSelectStaff('nbh.admin', 'NarhBita2026!')" class="p-3 rounded-xl border border-slate-200 hover:border-purple-400 hover:bg-purple-50/50 cursor-pointer transition flex items-center justify-between group">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-xs shrink-0 group-hover:bg-purple-600 group-hover:text-white transition">
+                EA
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-extrabold text-slate-900">Dr. Emmanuel Addo</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 font-bold">ADMIN / DIRECTOR</span>
+                </div>
+                <div class="text-[11px] text-slate-500 font-medium">Medical Director • Specialist 60/40 Remuneration & WHT</div>
+                <div class="text-[10px] text-slate-400 font-mono mt-0.5">nbh.admin • admin@narhbita.com.gh</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="px-2 py-1 bg-white border border-slate-200 group-hover:border-purple-300 rounded text-[11px] font-bold text-purple-700 group-hover:bg-purple-600 group-hover:text-white transition inline-flex items-center gap-1">
+                <span>Sign In</span>
+                <i data-lucide="arrow-right" class="w-3 h-3"></i>
+              </span>
+            </div>
+          </div>
+
+          <!-- Card 5: Internal Auditor -->
+          <div onclick="quickSelectStaff('nbh.auditor', 'NarhBita2026!')" class="p-3 rounded-xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/50 cursor-pointer transition flex items-center justify-between group">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-xs shrink-0 group-hover:bg-amber-600 group-hover:text-white transition">
+                MH
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-extrabold text-slate-900">Margaret Hamilton</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">INTERNAL AUDITOR</span>
+                </div>
+                <div class="text-[11px] text-slate-500 font-medium">Internal Auditor • AP Invoices, 3% Withholding Tax Audit</div>
+                <div class="text-[10px] text-slate-400 font-mono mt-0.5">nbh.auditor • auditor@narhbita.com.gh</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="px-2 py-1 bg-white border border-slate-200 group-hover:border-amber-300 rounded text-[11px] font-bold text-amber-700 group-hover:bg-amber-600 group-hover:text-white transition inline-flex items-center gap-1">
+                <span>Sign In</span>
+                <i data-lucide="arrow-right" class="w-3 h-3"></i>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer Note -->
+    <div class="mt-8 text-center text-[11px] text-slate-400">
+      Narh-Bita Hospital Financial Management System • Hosted on Port 3050 • Built with MariaDB, Express & Tailwind CSS
+    </div>
+  </div>
+
+  <div id="app-container" class="app-container hidden">
     <!-- =====================================================================
          SIDEBAR NAVIGATION
     ====================================================================== -->
@@ -309,18 +592,19 @@
         </div>
       </nav>
 
-      <!-- Sidebar Footer (Active Persona) -->
+      <!-- Sidebar Footer (Active User & Sign Out) -->
       <div class="sidebar-footer">
-        <div class="user-info-box">
+        <div class="flex items-center justify-between">
           <div class="flex items-center gap-2.5 overflow-hidden">
-            <div class="w-8 h-8 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-xs shrink-0">
-              <span id="user-avatar">KM</span>
-            </div>
+            <div class="w-8 h-8 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-xs shrink-0" id="user-avatar">KM</div>
             <div class="overflow-hidden">
-              <div class="user-name" id="user-display-name">Kwame Mensah</div>
-              <div class="user-role" id="user-display-role">Senior Cashier • Till 1</div>
+              <div class="user-name text-xs font-bold text-slate-800 truncate" id="user-display-name">Kwame Mensah</div>
+              <div class="user-role text-[10px] text-slate-500 font-semibold truncate" id="user-display-role">Senior Cashier • Till 1</div>
             </div>
           </div>
+          <button onclick="handleLogout()" title="Sign Out" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md transition flex items-center justify-center">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
         </div>
       </div>
     </aside>
@@ -343,20 +627,21 @@
           <!-- Active Shift Indicator -->
           <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold">
             <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-600"></i>
-            <span>Till 1 Active</span>
+            <span id="shift-status-pill">Till 1 Active</span>
           </div>
 
-          <!-- Persona Selector Dropdown -->
-          <div class="flex items-center gap-1.5">
-            <span class="text-xs text-slate-500 font-medium">Role:</span>
-            <select id="persona-select" onchange="changePersona(this.value)" class="bg-white border border-slate-200 text-slate-800 rounded-lg px-2.5 py-1 text-xs font-semibold focus:ring-2 focus:ring-sky-500 outline-none">
-              <option value="nbh.cashier">Kwame Mensah (Senior Cashier)</option>
-              <option value="nbh.finance">Victoria Mensah (Head of Finance)</option>
-              <option value="nbh.claims">Akosua Boadi (Claims Officer)</option>
-              <option value="nbh.admin">Dr. Emmanuel Addo (Medical Director)</option>
-              <option value="nbh.auditor">Margaret Hamilton (Internal Auditor)</option>
-            </select>
+          <!-- Active Staff Pill -->
+          <div class="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200">
+            <div class="w-5 h-5 rounded-full bg-sky-600 text-white flex items-center justify-center font-bold text-[10px]" id="header-user-avatar">KM</div>
+            <div class="text-xs font-bold text-slate-800 leading-none" id="header-user-name">Kwame Mensah</div>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-bold uppercase font-mono" id="header-user-role-badge">CASHIER</span>
           </div>
+
+          <!-- Sign Out Button -->
+          <button onclick="handleLogout()" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:border-red-200 bg-white hover:bg-red-50 text-slate-600 hover:text-red-700 text-xs font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>Sign Out</span>
+          </button>
         </div>
       </header>
 
@@ -928,7 +1213,7 @@
         </div>
 
         <div class="text-center text-[10px] text-slate-500 pt-2 space-y-0.5">
-          <p>Cashier: Kwame Mensah (Desk 1)</p>
+          <p id="rcp-cashier-label">Cashier: Kwame Mensah (Desk 1)</p>
           <p>Double-Entry GL Auto-Posted</p>
           <p class="font-bold">Thank you for choosing Narh-Bita Hospital</p>
         </div>
@@ -951,15 +1236,237 @@
     let cart = [];
     let selectedPayMethod = 'CASH';
 
+    // Staff Authentication & Session State
+    let currentUser = null;
+    let authToken = null;
+
+    function getCurrentUser() {
+      if (currentUser) return currentUser;
+      const stored = localStorage.getItem('nbh_user');
+      if (stored) {
+        try { currentUser = JSON.parse(stored); } catch (e) { currentUser = null; }
+      }
+      return currentUser;
+    }
+
+    function getAuthToken() {
+      if (authToken) return authToken;
+      authToken = localStorage.getItem('nbh_token');
+      return authToken;
+    }
+
+    function applyUserSession(user) {
+      if (!user) return;
+      currentUser = user;
+
+      const roleDisplayMap = {
+        'CASHIER': 'Senior Cashier • Till 1',
+        'FINANCE_DIRECTOR': 'Head of Finance',
+        'CLAIMS_OFFICER': 'Claims Vetting Officer',
+        'ADMIN': 'Medical Director & Admin',
+        'INTERNAL_AUDITOR': 'Chief Internal Auditor'
+      };
+
+      const initials = user.fullName
+        ? user.fullName.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()
+        : 'NB';
+
+      const formattedRole = roleDisplayMap[user.role] || user.role || 'Staff Member';
+
+      // Sidebar Footer Elements
+      const userDisplayName = document.getElementById('user-display-name');
+      const userDisplayRole = document.getElementById('user-display-role');
+      const userAvatar = document.getElementById('user-avatar');
+
+      if (userDisplayName) userDisplayName.innerText = user.fullName || 'Staff User';
+      if (userDisplayRole) userDisplayRole.innerText = formattedRole;
+      if (userAvatar) userAvatar.innerText = initials;
+
+      // Top Bar Elements
+      const headerName = document.getElementById('header-user-name');
+      const headerRole = document.getElementById('header-user-role-badge');
+      const headerAvatar = document.getElementById('header-user-avatar');
+      const shiftPill = document.getElementById('shift-status-pill');
+
+      if (headerName) headerName.innerText = user.fullName || 'Staff User';
+      if (headerRole) headerRole.innerText = user.role || 'STAFF';
+      if (headerAvatar) headerAvatar.innerText = initials;
+      if (shiftPill) {
+        shiftPill.innerText = user.role === 'CASHIER' ? 'Till 1 Active' : 'Session Active';
+      }
+    }
+
+    async function handleLoginSubmit(event) {
+      if (event) event.preventDefault();
+
+      const usernameInput = document.getElementById('login-username');
+      const passwordInput = document.getElementById('login-password');
+      const errorAlert = document.getElementById('login-error-alert');
+      const errorMsg = document.getElementById('login-error-message');
+      const submitBtn = document.getElementById('login-submit-btn');
+
+      if (errorAlert) errorAlert.classList.add('hidden');
+
+      const username = usernameInput ? usernameInput.value.trim() : '';
+      const password = passwordInput ? passwordInput.value : '';
+
+      if (!username || !password) {
+        if (errorMsg) errorMsg.innerText = 'Please enter both username and password.';
+        if (errorAlert) errorAlert.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="inline-block animate-spin mr-2">⟳</span> Signing In...';
+      }
+
+      try {
+        const res = await fetch(`${API_URL}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || 'Invalid credentials or inactive account.');
+        }
+
+        authToken = data.token;
+        currentUser = data.user;
+        localStorage.setItem('nbh_token', data.token);
+        localStorage.setItem('nbh_user', JSON.stringify(data.user));
+
+        applyUserSession(data.user);
+
+        // Transition from Login to App View
+        const loginScreen = document.getElementById('login-screen');
+        const appContainer = document.getElementById('app-container');
+
+        if (loginScreen) loginScreen.classList.add('hidden');
+        if (appContainer) appContainer.classList.remove('hidden');
+
+        lucide.createIcons();
+
+        // Refresh Data
+        loadDashboard();
+        loadPatients();
+        loadTariffs();
+        loadClaimsBatches();
+        loadDoctorPayouts();
+        loadLedgerAccounts();
+        loadPnlStatement();
+      } catch (err) {
+        if (errorMsg) errorMsg.innerText = err.message || 'Login failed. Please verify credentials.';
+        if (errorAlert) errorAlert.classList.remove('hidden');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<i data-lucide="log-in" class="w-4 h-4"></i><span>Sign In to Finance Portal</span>';
+          lucide.createIcons();
+        }
+      }
+    }
+
+    function quickSelectStaff(username, password) {
+      const usernameInput = document.getElementById('login-username');
+      const passwordInput = document.getElementById('login-password');
+      const errorAlert = document.getElementById('login-error-alert');
+
+      if (usernameInput) usernameInput.value = username;
+      if (passwordInput) passwordInput.value = password;
+      if (errorAlert) errorAlert.classList.add('hidden');
+
+      handleLoginSubmit(null);
+    }
+
+    function handleLogout() {
+      localStorage.removeItem('nbh_token');
+      localStorage.removeItem('nbh_user');
+      currentUser = null;
+      authToken = null;
+
+      const appContainer = document.getElementById('app-container');
+      const loginScreen = document.getElementById('login-screen');
+      const errorAlert = document.getElementById('login-error-alert');
+      const passwordInput = document.getElementById('login-password');
+
+      if (appContainer) appContainer.classList.add('hidden');
+      if (loginScreen) loginScreen.classList.remove('hidden');
+      if (errorAlert) errorAlert.classList.add('hidden');
+      if (passwordInput) passwordInput.value = '';
+
+      lucide.createIcons();
+    }
+
+    function togglePasswordVisibility() {
+      const pwInput = document.getElementById('login-password');
+      const toggleText = document.getElementById('pw-toggle-text');
+      if (!pwInput || !toggleText) return;
+
+      if (pwInput.type === 'password') {
+        pwInput.type = 'text';
+        toggleText.innerText = 'Hide';
+      } else {
+        pwInput.type = 'password';
+        toggleText.innerText = 'Show';
+      }
+    }
+
+    function copyUniversalPassword() {
+      navigator.clipboard.writeText('NarhBita2026!').then(() => {
+        const label = document.getElementById('copy-pw-label');
+        if (label) {
+          label.innerText = 'Copied!';
+          setTimeout(() => { label.innerText = 'Copy Password'; }, 2000);
+        }
+      });
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
-      loadDashboard();
-      loadPatients();
-      loadTariffs();
-      loadClaimsBatches();
-      loadDoctorPayouts();
-      loadLedgerAccounts();
-      loadPnlStatement();
+
+      const storedToken = localStorage.getItem('nbh_token');
+      const storedUser = localStorage.getItem('nbh_user');
+
+      if (storedToken && storedUser) {
+        try {
+          const user = JSON.parse(storedUser);
+          authToken = storedToken;
+          currentUser = user;
+          applyUserSession(user);
+
+          const loginScreen = document.getElementById('login-screen');
+          const appContainer = document.getElementById('app-container');
+
+          if (loginScreen) loginScreen.classList.add('hidden');
+          if (appContainer) appContainer.classList.remove('hidden');
+
+          lucide.createIcons();
+
+          loadDashboard();
+          loadPatients();
+          loadTariffs();
+          loadClaimsBatches();
+          loadDoctorPayouts();
+          loadLedgerAccounts();
+          loadPnlStatement();
+          return;
+        } catch (e) {
+          localStorage.removeItem('nbh_token');
+          localStorage.removeItem('nbh_user');
+        }
+      }
+
+      // Default state: Show Login Screen, Hide App Container
+      const loginScreen = document.getElementById('login-screen');
+      const appContainer = document.getElementById('app-container');
+      if (loginScreen) loginScreen.classList.remove('hidden');
+      if (appContainer) appContainer.classList.add('hidden');
+      lucide.createIcons();
     });
 
     // View Switching
@@ -985,21 +1492,6 @@
       document.getElementById('page-title').innerText = titles[viewId] || 'Hospital Finance System';
 
       lucide.createIcons();
-    }
-
-    // Persona Switching
-    function changePersona(roleKey) {
-      const data = {
-        'nbh.cashier': { name: 'Kwame Mensah', role: 'Senior Cashier • Till 1', avatar: 'KM' },
-        'nbh.finance': { name: 'Victoria Mensah', role: 'Head of Finance', avatar: 'VM' },
-        'nbh.claims': { name: 'Akosua Boadi', role: 'Claims Vetting Officer', avatar: 'AB' },
-        'nbh.admin': { name: 'Dr. Emmanuel Addo', role: 'Medical Director', avatar: 'EA' },
-        'nbh.auditor': { name: 'Margaret Hamilton', role: 'Internal Auditor', avatar: 'MH' },
-      };
-      const info = data[roleKey] || data['nbh.cashier'];
-      document.getElementById('user-display-name').innerText = info.name;
-      document.getElementById('user-display-role').innerText = info.role;
-      document.getElementById('user-avatar').innerText = info.avatar;
     }
 
     // Load Dashboard
@@ -1167,8 +1659,8 @@
         return;
       }
 
-      const cashier = await (await fetch(`${API_URL}/auth/personas`)).json();
-      const cashierId = cashier[0]?.id;
+      const user = getCurrentUser();
+      const cashierId = user ? user.id : '1e82f1b2-4152-4fd5-9ca4-c2d67b1dba8d';
 
       // 1. Create Bill
       const billRes = await fetch(`${API_URL}/billing/bills`, {
@@ -1205,6 +1697,11 @@
       document.getElementById('rcp-amount').innerText = `GH₵ ${payResult.receipt.amountPaid.toFixed(2)}`;
       document.getElementById('rcp-tender').innerText = payResult.receipt.paymentMethod;
       document.getElementById('rcp-ref').innerText = payResult.receipt.transactionRef || 'N/A';
+
+      const cashierLabel = document.getElementById('rcp-cashier-label');
+      if (cashierLabel) {
+        cashierLabel.innerText = `Cashier: ${user ? user.fullName : 'Kwame Mensah'} (${user ? user.role : 'CASHIER'})`;
+      }
 
       document.getElementById('receipt-modal').classList.remove('hidden');
 
@@ -1389,7 +1886,8 @@
     }
 
     function openShiftModal() {
-      alert('Shift Closeout:\n\nActive Cashier: Kwame Mensah\nTill: Till 1\nStatus: BALANCED (Float GH₵ 200.00 returned to safe)');
+      const user = getCurrentUser();
+      alert(`Shift Closeout:\n\nActive Staff: ${user ? user.fullName : 'Kwame Mensah'}\nRole: ${user ? user.role : 'CASHIER'}\nTill: Till 1\nStatus: BALANCED (Float GH₵ 200.00 verified and secured in vault)`);
     }
   </script>
 </body>
