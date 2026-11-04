@@ -1,129 +1,89 @@
 import { Router, Request, Response } from 'express';
-import { prisma } from '../../db.js';
+import { query, queryOne, execute } from '../../db.js';
+import crypto from 'crypto';
 
 export const doctorsRouter = Router();
 
 // GET /api/doctors/payouts
 doctorsRouter.get('/payouts', async (_req: Request, res: Response): Promise<void> => {
   try {
-    const payouts = await prisma.doctorPayout.findMany({
-      orderBy: { createdAt: 'desc' },
-    });
+    const payouts = await query('SELECT * FROM DoctorPayout ORDER BY createdAt DESC');
     res.json(payouts);
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
 });
 
-// POST /api/doctors/payouts/calculate
+// POST /api/doctors/calculate
 doctorsRouter.post('/calculate', async (req: Request, res: Response): Promise<void> => {
   try {
-    const { doctorName, periodMonth, periodYear, consultationsCount, proceduresCount, grossRevenue, facilityFeePct } = req.body;
+    const { doctorName, grossRevenue, proceduresCount, consultationsCount } = req.body;
+    const [countRow]: any = await query('SELECT COUNT(*) as cnt FROM DoctorPayout');
+    const voucherNumber = `VCH-DOC-2026-${String(countRow.cnt + 1).padStart(4, '0')}`;
 
-    const count = await prisma.doctorPayout.count();
-    const voucherNumber = `VCH-DOC-${periodYear || 2026}-${String(count + 1).padStart(4, '0')}`;
-
-    const gross = Number(grossRevenue || 18500.00);
-    const facPct = Number(facilityFeePct || 40.00); // 40% Hospital facility fee
-    const facilityFee = Math.round((gross * (facPct / 100)) * 100) / 100;
-    const doctorGross = gross - facilityFee; // 60% Doctor share
-
-    // 7.5% GRA Withholding Tax on consultant/specialist fees
-    const whtPct = 7.50;
-    const whtAmount = Math.round((doctorGross * (whtPct / 100)) * 100) / 100;
+    const gross = Number(grossRevenue || 24500.00);
+    const facilityFee = Math.round(gross * 0.40 * 100) / 100;
+    const doctorGross = gross - facilityFee;
+    const whtAmount = Math.round(doctorGross * 0.075 * 100) / 100;
     const netPayable = doctorGross - whtAmount;
 
-    const payout = await prisma.doctorPayout.create({
-      data: {
-        voucherNumber,
-        doctorName: doctorName || 'Dr. E. Narh (OB/GYN)',
-        periodMonth: periodMonth || 10,
-        periodYear: periodYear || 2026,
-        consultationsCount: consultationsCount || 34,
-        proceduresCount: proceduresCount || 8,
-        grossRevenue: gross,
-        facilityFeePct: facPct,
-        facilityFeeGhs: facilityFee,
-        doctorGrossGhs: doctorGross,
-        whtTaxPct: whtPct,
-        whtAmountGhs: whtAmount,
-        netPayableGhs: netPayable,
-        status: 'PENDING_APPROVAL',
-      },
-    });
+    const voucherId = crypto.randomUUID();
+    await execute(
+      `INSERT INTO DoctorPayout (id, voucherNumber, doctorName, periodMonth, periodYear, consultationsCount, proceduresCount, grossRevenue, facilityFeePct, facilityFeeGhs, doctorGrossGhs, whtTaxPct, whtAmountGhs, netPayableGhs, status, createdAt)
+       VALUES (?, ?, ?, 10, 2026, ?, ?, ?, 40.00, ?, ?, 7.50, ?, ?, 'PENDING_APPROVAL', NOW())`,
+      [voucherId, voucherNumber, doctorName || 'Dr. E. Narh (OB/GYN)', consultationsCount || 45, proceduresCount || 12, gross, facilityFee, doctorGross, whtAmount, netPayable]
+    );
 
-    res.json(payout);
+    res.json({ id: voucherId, voucherNumber, netPayableGhs: netPayable });
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
 });
 
-// POST /api/doctors/payouts/:id/disburse
+// POST /api/doctors/:id/disburse
 doctorsRouter.post('/:id/disburse', async (req: Request, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
-
-    const payout = await prisma.doctorPayout.findUnique({ where: { id } });
+    const payout = await queryOne<any>('SELECT * FROM DoctorPayout WHERE id = ?', [id]);
     if (!payout) {
-      res.status(404).json({ error: 'Payout voucher not found' });
+      res.status(404).json({ error: 'Payout not found' });
       return;
     }
 
-    const updated = await prisma.doctorPayout.update({
-      where: { id },
-      data: {
-        status: 'DISBURSED',
-        disbursedAt: new Date(),
-      },
-    });
+    await execute('UPDATE DoctorPayout SET status = "DISBURSED", disbursedAt = NOW() WHERE id = ?', [id]);
 
-    // Auto-post to GL:
-    // Debit: Specialist Fees Expense (5300) = Doctor Gross
-    // Credit: GRA WHT Payable (2020-02) = WHT Amount
-    // Credit: Hospital Bank A/C (1030-01) = Net Payable
+    // Auto-post to GL: Expense 5300, WHT 2020-02, Bank 1030-01
     try {
-      const entryCount = await prisma.journalEntry.count();
-      const entryNumber = `JE-2026-${String(entryCount + 1).padStart(5, '0')}`;
+      const [jeCount]: any = await query('SELECT COUNT(*) as cnt FROM JournalEntry');
+      const entryNumber = `JE-2026-${String(jeCount.cnt + 1).padStart(5, '0')}`;
+      const entryId = crypto.randomUUID();
 
-      const expenseAcc = await prisma.chartOfAccount.findUnique({ where: { code: '5300' } });
-      const whtAcc = await prisma.chartOfAccount.findUnique({ where: { code: '2020-02' } });
-      const bankAcc = await prisma.chartOfAccount.findUnique({ where: { code: '1030-01' } });
+      const expAcc = await queryOne<any>('SELECT * FROM ChartOfAccount WHERE code = "5300"');
+      const whtAcc = await queryOne<any>('SELECT * FROM ChartOfAccount WHERE code = "2020-02"');
+      const bankAcc = await queryOne<any>('SELECT * FROM ChartOfAccount WHERE code = "1030-01"');
 
-      if (expenseAcc && whtAcc && bankAcc) {
-        await prisma.journalEntry.create({
-          data: {
-            entryNumber,
-            sourceModule: 'DOCTOR_SETTLEMENT',
-            referenceId: payout.voucherNumber,
-            description: `Specialist Remuneration Voucher ${payout.voucherNumber} for ${payout.doctorName}`,
-            totalAmount: Number(payout.doctorGrossGhs),
-            lines: {
-              create: [
-                { accountId: expenseAcc.id, debit: Number(payout.doctorGrossGhs), credit: 0, costCenter: 'CLINICAL' },
-                { accountId: whtAcc.id, debit: 0, credit: Number(payout.whtAmountGhs), costCenter: 'FINANCE' },
-                { accountId: bankAcc.id, debit: 0, credit: Number(payout.netPayableGhs), costCenter: 'FINANCE' },
-              ],
-            },
-          },
-        });
+      if (expAcc && whtAcc && bankAcc) {
+        await execute(
+          `INSERT INTO JournalEntry (id, entryNumber, entryDate, sourceModule, referenceId, description, totalAmount, createdAt)
+           VALUES (?, ?, NOW(), 'DOCTOR_SETTLEMENT', ?, ?, ?, NOW())`,
+          [entryId, entryNumber, payout.voucherNumber, `Specialist payout for ${payout.doctorName}`, payout.doctorGrossGhs]
+        );
+
+        await execute(
+          `INSERT INTO JournalLine (id, journalEntryId, accountId, debit, credit, costCenter, createdAt)
+           VALUES (?, ?, ?, ?, 0, 'CLINICAL', NOW()), (?, ?, ?, 0, ?, 'FINANCE', NOW()), (?, ?, ?, 0, ?, 'FINANCE', NOW())`,
+          [
+            crypto.randomUUID(), entryId, expAcc.id, payout.doctorGrossGhs,
+            crypto.randomUUID(), entryId, whtAcc.id, payout.whtAmountGhs,
+            crypto.randomUUID(), entryId, bankAcc.id, payout.netPayableGhs,
+          ]
+        );
       }
     } catch (e) {
-      console.error('Doctor payout GL error:', e);
+      console.error('Doctor GL error:', e);
     }
 
-    res.json({
-      success: true,
-      payout: updated,
-      remittanceAdvice: {
-        voucherNumber: payout.voucherNumber,
-        beneficiary: payout.doctorName,
-        grossConsultancyShare: payout.doctorGrossGhs,
-        graWithholdingTaxDeducted: payout.whtAmountGhs,
-        netDisbursed: payout.netPayableGhs,
-        status: 'PAID VIA BANK DIRECT DEPOSIT',
-        paymentDate: updated.disbursedAt,
-      },
-    });
+    res.json({ success: true, status: 'DISBURSED' });
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }

@@ -2,8 +2,7 @@ import express, { Request, Response } from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import path from 'path';
-import { fileURLToPath } from 'url';
-import { prisma } from './db.js';
+import { queryOne } from './db.js';
 import { authRouter } from './modules/auth/auth.controller.js';
 import { billingRouter } from './modules/billing/billing.controller.js';
 import { claimsRouter } from './modules/claims/claims.controller.js';
@@ -13,11 +12,8 @@ import { doctorsRouter } from './modules/doctors/doctors.controller.js';
 
 dotenv.config();
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
 const app = express();
-const PORT = process.env.PORT || 3050;
+const PORT = Number(process.env.PORT) || 3050;
 
 app.use(cors({
   origin: '*',
@@ -26,15 +22,16 @@ app.use(cors({
 
 app.use(express.json());
 
-// Serve static web portal
-app.use(express.static(path.join(__dirname, '../public')));
+// Serve static web portal from public
+const publicPath = path.resolve(process.cwd(), 'public');
+app.use(express.static(publicPath));
 
 // System Healthcheck
 app.get('/api/health', async (_req: Request, res: Response) => {
   try {
-    const userCount = await prisma.user.count();
-    const accountsCount = await prisma.chartOfAccount.count();
-    const assetsCount = await prisma.fixedAsset.count();
+    const userCount: any = await queryOne('SELECT COUNT(*) as cnt FROM User');
+    const accountsCount: any = await queryOne('SELECT COUNT(*) as cnt FROM ChartOfAccount');
+    const assetsCount: any = await queryOne('SELECT COUNT(*) as cnt FROM FixedAsset');
 
     res.json({
       status: 'UP',
@@ -42,9 +39,9 @@ app.get('/api/health', async (_req: Request, res: Response) => {
       facility: 'Narh-Bita Hospital, Tema, Ghana',
       database: 'Connected (MariaDB in Docker)',
       metrics: {
-        users: userCount,
-        chartOfAccounts: accountsCount,
-        fixedAssets: assetsCount,
+        users: userCount?.cnt || 0,
+        chartOfAccounts: accountsCount?.cnt || 0,
+        fixedAssets: assetsCount?.cnt || 0,
       },
       timestamp: new Date().toISOString(),
     });
@@ -66,7 +63,7 @@ app.get('*', (req: Request, res: Response, next) => {
   if (req.path.startsWith('/api')) {
     return next();
   }
-  res.sendFile(path.join(__dirname, '../public/index.html'));
+  res.sendFile(path.join(publicPath, 'index.html'));
 });
 
 // Global Error Handler
@@ -75,8 +72,8 @@ app.use((err: any, _req: Request, res: Response, _next: any) => {
   res.status(500).json({ error: err.message || 'Internal server error' });
 });
 
-app.listen(PORT, () => {
-  console.log(`🏥 Narh-Bita Hospital Financial System running on http://localhost:${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`🏥 Narh-Bita Hospital Financial System running on port ${PORT}`);
   console.log(`📊 Healthcheck: http://localhost:${PORT}/api/health`);
   console.log(`🌐 Web Portal: http://localhost:${PORT}/`);
 });

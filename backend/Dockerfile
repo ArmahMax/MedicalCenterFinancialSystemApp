@@ -2,15 +2,15 @@ FROM node:20-alpine
 
 WORKDIR /app
 
-# Copy pre-installed node_modules and pre-compiled dist directly (zero download time)
 COPY package*.json ./
 COPY node_modules ./node_modules
-COPY prisma ./prisma
 COPY dist ./dist
+COPY public ./public
 
-EXPOSE 4000
+EXPOSE 3050
 
 ENV NODE_ENV=production
-ENV PORT=4000
+ENV PORT=3050
+ENV IS_DOCKER=true
 
 CMD ["node", "dist/server.js"]

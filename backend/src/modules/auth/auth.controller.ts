@@ -1,7 +1,7 @@
 import { Router, Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { prisma } from '../../db.js';
+import { query, queryOne } from '../../db.js';
 
 export const authRouter = Router();
 const JWT_SECRET = process.env.JWT_SECRET || 'nbh_finance_super_secret_jwt_key_2026_ghana_hospital';
@@ -15,9 +15,7 @@ authRouter.post('/login', async (req: Request, res: Response): Promise<void> => 
       return;
     }
 
-    const user = await prisma.user.findUnique({
-      where: { username },
-    });
+    const user = await queryOne<any>('SELECT * FROM User WHERE username = ?', [username]);
 
     if (!user || !user.isActive) {
       res.status(401).json({ error: 'Invalid credentials or inactive account' });
@@ -55,7 +53,7 @@ authRouter.post('/login', async (req: Request, res: Response): Promise<void> => 
   }
 });
 
-// GET /api/auth/me (Get active session user)
+// GET /api/auth/me
 authRouter.get('/me', async (req: Request, res: Response): Promise<void> => {
   try {
     const authHeader = req.headers.authorization;
@@ -67,17 +65,10 @@ authRouter.get('/me', async (req: Request, res: Response): Promise<void> => {
     const token = authHeader.split(' ')[1];
     const decoded: any = jwt.verify(token, JWT_SECRET);
 
-    const user = await prisma.user.findUnique({
-      where: { id: decoded.id },
-      select: {
-        id: true,
-        username: true,
-        fullName: true,
-        role: true,
-        department: true,
-        email: true,
-      },
-    });
+    const user = await queryOne<any>(
+      'SELECT id, username, fullName, role, department, email FROM User WHERE id = ?',
+      [decoded.id]
+    );
 
     if (!user) {
       res.status(404).json({ error: 'User not found' });
@@ -97,20 +88,12 @@ authRouter.get('/me', async (req: Request, res: Response): Promise<void> => {
   }
 });
 
-// GET /api/auth/personas (List available hospital personas for quick switching)
+// GET /api/auth/personas
 authRouter.get('/personas', async (_req: Request, res: Response): Promise<void> => {
   try {
-    const users = await prisma.user.findMany({
-      select: {
-        id: true,
-        username: true,
-        fullName: true,
-        role: true,
-        department: true,
-        email: true,
-      },
-      orderBy: { username: 'asc' },
-    });
+    const users = await query<any>(
+      'SELECT id, username, fullName, role, department, email FROM User ORDER BY username ASC'
+    );
     res.json(users);
   } catch (error: any) {
     res.status(500).json({ error: error.message });

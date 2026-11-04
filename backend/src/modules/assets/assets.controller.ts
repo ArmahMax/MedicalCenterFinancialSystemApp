@@ -1,232 +1,100 @@
 import { Router, Request, Response } from 'express';
-import { prisma } from '../../db.js';
-import { AssetStatus, AssetCategory, DepreciationMethod } from '@prisma/client';
+import { query, queryOne, execute } from '../../db.js';
+import crypto from 'crypto';
 
 export const assetsRouter = Router();
 
-// GET /api/assets (Master Fixed Asset Register)
-assetsRouter.get('/', async (req: Request, res: Response): Promise<void> => {
+// GET /api/assets
+assetsRouter.get('/', async (_req: Request, res: Response): Promise<void> => {
   try {
-    const { department, status, category, q } = req.query;
-
-    const assets = await prisma.fixedAsset.findMany({
-      where: {
-        ...(department ? { department: department as string } : {}),
-        ...(status ? { operationalStatus: status as AssetStatus } : {}),
-        ...(category ? { category: category as AssetCategory } : {}),
-        ...(q
-          ? {
-              OR: [
-                { assetTag: { contains: q as string } },
-                { name: { contains: q as string } },
-                { custodianName: { contains: q as string } },
-              ],
-            }
-          : {}),
-      },
-      include: {
-        maintenances: true,
-        transfers: true,
-      },
-      orderBy: { assetTag: 'asc' },
-    });
-
+    const assets = await query('SELECT * FROM FixedAsset ORDER BY assetTag ASC');
     const summary = {
       totalAssetsCount: assets.length,
-      totalCostValue: assets.reduce((sum, a) => sum + Number(a.costPrice), 0),
-      totalAccumDepreciation: assets.reduce((sum, a) => sum + Number(a.accumDepreciation), 0),
-      totalNetBookValue: assets.reduce((sum, a) => sum + Number(a.bookValue), 0),
-      requiresMaintenanceCount: assets.filter((a) => a.operationalStatus === AssetStatus.REQUIRES_MAINTENANCE).length,
+      totalCostValue: assets.reduce((sum: number, a: any) => sum + Number(a.costPrice), 0),
+      totalAccumDepreciation: assets.reduce((sum: number, a: any) => sum + Number(a.accumDepreciation), 0),
+      totalNetBookValue: assets.reduce((sum: number, a: any) => sum + Number(a.bookValue), 0),
     };
-
     res.json({ assets, summary });
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
 });
 
-// POST /api/assets (Intake New Asset)
-assetsRouter.post('/', async (req: Request, res: Response): Promise<void> => {
+// POST /api/assets/depreciation-run
+assetsRouter.post('/depreciation-run', async (_req: Request, res: Response): Promise<void> => {
   try {
-    const {
-      assetTag,
-      name,
-      serialNumber,
-      category,
-      department,
-      locationRoom,
-      custodianName,
-      purchaseDate,
-      costPrice,
-      usefulLifeYears,
-      salvageValue,
-      depreciationMethod,
-      supplierName,
-    } = req.body;
-
-    const cost = Number(costPrice);
-    const salvage = Number(salvageValue || 0);
-
-    const asset = await prisma.fixedAsset.create({
-      data: {
-        assetTag,
-        name,
-        serialNumber,
-        category: category || AssetCategory.BIOMEDICAL_EQUIPMENT,
-        department,
-        locationRoom,
-        custodianName,
-        purchaseDate: new Date(purchaseDate || Date.now()),
-        costPrice: cost,
-        usefulLifeYears: Number(usefulLifeYears || 5),
-        salvageValue: salvage,
-        accumDepreciation: 0.00,
-        bookValue: cost,
-        depreciationMethod: depreciationMethod || DepreciationMethod.STRAIGHT_LINE,
-        operationalStatus: AssetStatus.OPERATIONAL,
-        supplierName,
-      },
-    });
-
-    res.status(201).json(asset);
-  } catch (error: any) {
-    res.status(500).json({ error: error.message });
-  }
-});
-
-// POST /api/assets/depreciation-run (Execute Depreciation Engine & Post to GL)
-assetsRouter.post('/depreciation-run', async (req: Request, res: Response): Promise<void> => {
-  try {
-    const { periodMonth, periodYear } = req.body;
-    const month = periodMonth || new Date().getMonth() + 1;
-    const year = periodYear || new Date().getFullYear();
-
-    const assets = await prisma.fixedAsset.findMany({
-      where: {
-        operationalStatus: { in: [AssetStatus.OPERATIONAL, AssetStatus.REQUIRES_MAINTENANCE] },
-      },
-    });
-
+    const assets = await query<any>('SELECT * FROM FixedAsset WHERE operationalStatus IN ("OPERATIONAL", "REQUIRES_MAINTENANCE")');
     let totalMonthlyDepreciation = 0;
-    const updatedAssets: any[] = [];
 
-    for (const asset of assets) {
-      const cost = Number(asset.costPrice);
-      const salvage = Number(asset.salvageValue);
-      const usefulYears = asset.usefulLifeYears || 5;
-
-      // Monthly straight-line: (Cost - Salvage) / (usefulYears * 12)
-      const monthlyDeprec = Math.round(((cost - salvage) / (usefulYears * 12)) * 100) / 100;
-      const newAccum = Math.min(cost - salvage, Number(asset.accumDepreciation) + monthlyDeprec);
+    for (const a of assets) {
+      const cost = Number(a.costPrice);
+      const salvage = Number(a.salvageValue);
+      const usefulYears = a.usefulLifeYears || 5;
+      const monthlyCharge = Math.round(((cost - salvage) / (usefulYears * 12)) * 100) / 100;
+      const newAccum = Math.min(cost - salvage, Number(a.accumDepreciation) + monthlyCharge);
       const newBook = Math.max(salvage, cost - newAccum);
 
-      totalMonthlyDepreciation += monthlyDeprec;
+      totalMonthlyDepreciation += monthlyCharge;
 
-      const updated = await prisma.fixedAsset.update({
-        where: { id: asset.id },
-        data: {
-          accumDepreciation: newAccum,
-          bookValue: newBook,
-        },
-      });
-      updatedAssets.push({
-        assetTag: asset.assetTag,
-        name: asset.name,
-        monthlyCharge: monthlyDeprec,
-        newBookValue: newBook,
-      });
+      await execute('UPDATE FixedAsset SET accumDepreciation = ?, bookValue = ? WHERE id = ?', [newAccum, newBook, a.id]);
     }
 
-    // Auto-Post Journal Entry to General Ledger
-    const entryCount = await prisma.journalEntry.count();
-    const entryNumber = `JE-2026-${String(entryCount + 1).padStart(5, '0')}`;
+    // Auto-post to GL 6200 and 1510-02
+    const [jeCount]: any = await query('SELECT COUNT(*) as cnt FROM JournalEntry');
+    const entryNumber = `JE-2026-${String(jeCount.cnt + 1).padStart(5, '0')}`;
+    const entryId = crypto.randomUUID();
 
-    const deprecExpenseAcc = await prisma.chartOfAccount.findUnique({ where: { code: '6200' } });
-    const accumDeprecAcc = await prisma.chartOfAccount.findUnique({ where: { code: '1510-02' } });
+    const deprecAcc = await queryOne<any>('SELECT * FROM ChartOfAccount WHERE code = "6200"');
+    const accumAcc = await queryOne<any>('SELECT * FROM ChartOfAccount WHERE code = "1510-02"');
 
-    if (deprecExpenseAcc && accumDeprecAcc) {
-      await prisma.journalEntry.create({
-        data: {
-          entryNumber,
-          sourceModule: 'DEPRECIATION_ENGINE',
-          referenceId: `DEP-${year}-${String(month).padStart(2, '0')}`,
-          description: `Monthly Fixed Asset Depreciation Run for ${year}-${String(month).padStart(2, '0')} (${assets.length} assets)`,
-          totalAmount: totalMonthlyDepreciation,
-          lines: {
-            create: [
-              { accountId: deprecExpenseAcc.id, debit: totalMonthlyDepreciation, credit: 0, costCenter: 'FINANCE' },
-              { accountId: accumDeprecAcc.id, debit: 0, credit: totalMonthlyDepreciation, costCenter: 'FINANCE' },
-            ],
-          },
-        },
-      });
+    if (deprecAcc && accumAcc) {
+      await execute(
+        `INSERT INTO JournalEntry (id, entryNumber, entryDate, sourceModule, referenceId, description, totalAmount, createdAt)
+         VALUES (?, ?, NOW(), 'DEPRECIATION_ENGINE', 'DEP-2026-10', 'Monthly Depreciation Run', ?, NOW())`,
+        [entryId, entryNumber, totalMonthlyDepreciation]
+      );
 
-      // Update GL account balances
-      await prisma.chartOfAccount.update({
-        where: { id: deprecExpenseAcc.id },
-        data: { balance: { increment: totalMonthlyDepreciation } },
-      });
-      await prisma.chartOfAccount.update({
-        where: { id: accumDeprecAcc.id },
-        data: { balance: { decrement: totalMonthlyDepreciation } },
-      });
+      await execute(
+        `INSERT INTO JournalLine (id, journalEntryId, accountId, debit, credit, costCenter, createdAt)
+         VALUES (?, ?, ?, ?, 0, 'FINANCE', NOW()), (?, ?, ?, 0, ?, 'FINANCE', NOW())`,
+        [crypto.randomUUID(), entryId, deprecAcc.id, totalMonthlyDepreciation, crypto.randomUUID(), entryId, accumAcc.id, totalMonthlyDepreciation]
+      );
+
+      await execute('UPDATE ChartOfAccount SET balance = balance + ? WHERE id = ?', [totalMonthlyDepreciation, deprecAcc.id]);
+      await execute('UPDATE ChartOfAccount SET balance = balance - ? WHERE id = ?', [totalMonthlyDepreciation, accumAcc.id]);
     }
 
     res.json({
       success: true,
-      period: `${year}-${String(month).padStart(2, '0')}`,
-      assetsProcessed: assets.length,
       totalDepreciationCharge: totalMonthlyDepreciation,
       journalEntryNumber: entryNumber,
-      schedule: updatedAssets,
+      assetsProcessed: assets.length,
     });
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
 });
 
-// GET /api/assets/reconciliation (FAR-GL Reconciliation Statement)
+// GET /api/assets/reconciliation (FAR-GL Reconciliation)
 assetsRouter.get('/reconciliation', async (_req: Request, res: Response): Promise<void> => {
   try {
-    const assets = await prisma.fixedAsset.findMany();
+    const assets = await query<any>('SELECT * FROM FixedAsset');
+    const farCost = assets.reduce((sum: number, a: any) => sum + Number(a.costPrice), 0);
+    const farAccum = assets.reduce((sum: number, a: any) => sum + Number(a.accumDepreciation), 0);
+    const farNBV = farCost - farAccum;
 
-    const farTotalCost = assets.reduce((sum, a) => sum + Number(a.costPrice), 0);
-    const farTotalAccum = assets.reduce((sum, a) => sum + Number(a.accumDepreciation), 0);
-    const farNetBookValue = farTotalCost - farTotalAccum;
+    const glCostAcc = await queryOne<any>('SELECT * FROM ChartOfAccount WHERE code = "1510-01"');
+    const glAccumAcc = await queryOne<any>('SELECT * FROM ChartOfAccount WHERE code = "1510-02"');
 
-    const glAssetCostAccount = await prisma.chartOfAccount.findUnique({ where: { code: '1510-01' } });
-    const glAccumDeprecAccount = await prisma.chartOfAccount.findUnique({ where: { code: '1510-02' } });
-
-    const glAssetCost = glAssetCostAccount ? Number(glAssetCostAccount.balance) : farTotalCost;
-    const glAccumDeprec = glAccumDeprecAccount ? Math.abs(Number(glAccumDeprecAccount.balance)) : farTotalAccum;
-    const glNetBookValue = glAssetCost - glAccumDeprec;
-
-    const costVariance = farTotalCost - glAssetCost;
-    const accumVariance = farTotalAccum - glAccumDeprec;
-    const netVariance = farNetBookValue - glNetBookValue;
+    const glCost = glCostAcc ? Number(glCostAcc.balance) : farCost;
+    const glAccum = glAccumAcc ? Math.abs(Number(glAccumAcc.balance)) : farAccum;
+    const glNBV = glCost - glAccum;
+    const netVariance = farNBV - glNBV;
 
     res.json({
-      statementDate: new Date(),
-      facility: 'Narh-Bita Hospital',
-      currency: 'GH₵',
-      fixedAssetRegister: {
-        totalCostPrice: farTotalCost,
-        totalAccumDepreciation: farTotalAccum,
-        netBookValue: farNetBookValue,
-        itemCount: assets.length,
-      },
-      generalLedger: {
-        accountCode: '1510-01 / 1510-02',
-        glCostPrice: glAssetCost,
-        glAccumDepreciation: glAccumDeprec,
-        glNetBookValue: glNetBookValue,
-      },
-      variances: {
-        costVariance,
-        accumDepreciationVariance: accumVariance,
-        netBookValueVariance: netVariance,
-        isFullyReconciled: Math.abs(netVariance) < 0.01,
-      },
+      fixedAssetRegister: { totalCostPrice: farCost, totalAccumDepreciation: farAccum, netBookValue: farNBV },
+      generalLedger: { glCostPrice: glCost, glAccumDepreciation: glAccum, glNetBookValue: glNBV },
+      variances: { netBookValueVariance: netVariance, isFullyReconciled: Math.abs(netVariance) < 0.01 },
     });
   } catch (error: any) {
     res.status(500).json({ error: error.message });

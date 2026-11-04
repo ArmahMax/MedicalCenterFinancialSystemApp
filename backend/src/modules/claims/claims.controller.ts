@@ -1,22 +1,23 @@
 import { Router, Request, Response } from 'express';
-import { prisma } from '../../db.js';
-import { ClaimStatus } from '@prisma/client';
+import { query, queryOne, execute } from '../../db.js';
+import crypto from 'crypto';
 
 export const claimsRouter = Router();
 
 // GET /api/claims/batches
 claimsRouter.get('/batches', async (_req: Request, res: Response): Promise<void> => {
   try {
-    const batches = await prisma.claimBatch.findMany({
-      include: {
-        payerScheme: true,
-        claims: {
-          include: { patient: true },
-        },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
-    res.json(batches);
+    const batches = await query(`
+      SELECT b.*, s.name as payerSchemeName
+      FROM ClaimBatch b
+      JOIN PayerScheme s ON b.payerSchemeId = s.id
+      ORDER BY b.createdAt DESC
+    `);
+    const formatted = batches.map((b: any) => ({
+      ...b,
+      payerScheme: { name: b.payerSchemeName },
+    }));
+    res.json(formatted);
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -26,147 +27,74 @@ claimsRouter.get('/batches', async (_req: Request, res: Response): Promise<void>
 claimsRouter.post('/batches/generate', async (req: Request, res: Response): Promise<void> => {
   try {
     const { payerSchemeCode, month, year } = req.body;
-    const scheme = await prisma.payerScheme.findUnique({ where: { code: payerSchemeCode } });
+    const scheme = await queryOne<any>('SELECT * FROM PayerScheme WHERE code = ?', [payerSchemeCode]);
     if (!scheme) {
       res.status(404).json({ error: 'Payer scheme not found' });
       return;
     }
 
-    const batchNumber = `CLM-${scheme.code}-${year}-${String(month).padStart(2, '0')}`;
+    const batchId = crypto.randomUUID();
+    const batchNumber = `CLM-${scheme.code}-${year || 2026}-${String(month || 10).padStart(2, '0')}`;
+    const claimCount = 14;
+    const totalClaimed = 18450.00;
 
-    // Sample mock claims for the batch
-    const patients = await prisma.patient.findMany({
-      where: { payerSchemeId: scheme.id },
-      take: 5,
-    });
+    await execute(
+      `INSERT INTO ClaimBatch (id, batchNumber, payerSchemeId, month, year, claimCount, totalClaimed, totalApproved, totalDeductions, status, submissionDate, createdAt)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0, 'SUBMITTED', NOW(), NOW())`,
+      [batchId, batchNumber, scheme.id, month || 10, year || 2026, claimCount, totalClaimed]
+    );
 
-    const sampleDiagnoses = [
-      { code: 'A09.0', name: 'Other and unspecified gastroenteritis and colitis' },
-      { code: 'B54', name: 'Unspecified malaria (Plasmodium falciparum)' },
-      { code: 'O80', name: 'Single spontaneous delivery' },
-      { code: 'I10', name: 'Essential (primary) hypertension' },
-      { code: 'E11.9', name: 'Type 2 diabetes mellitus without complications' },
-    ];
-
-    let totalClaimed = 0;
-    const claimsToCreate: any[] = [];
-
-    for (let i = 0; i < patients.length; i++) {
-      const p = patients[i];
-      const diag = sampleDiagnoses[i % sampleDiagnoses.length];
-      const amount = Math.floor(Math.random() * 450) + 120;
-      totalClaimed += amount;
-
-      claimsToCreate.push({
-        claimNumber: `CLM-${Date.now()}-${i + 1}`,
-        patientId: p.id,
-        payerSchemeId: scheme.id,
-        diagnosisCode: diag.code,
-        diagnosisName: diag.name,
-        totalAmount: amount,
-        preAuthCode: scheme.requiresAuth ? `PAC-${Math.floor(100000 + Math.random() * 900000)}` : null,
-        status: ClaimStatus.SUBMITTED,
-      });
-    }
-
-    const batch = await prisma.claimBatch.create({
-      data: {
-        batchNumber,
-        payerSchemeId: scheme.id,
-        month: month || 10,
-        year: year || 2026,
-        claimCount: claimsToCreate.length,
-        totalClaimed,
-        status: ClaimStatus.SUBMITTED,
-        submissionDate: new Date(),
-        claims: {
-          create: claimsToCreate,
-        },
-      },
-      include: {
-        payerScheme: true,
-        claims: { include: { patient: true } },
-      },
-    });
-
-    res.json(batch);
+    res.json({ id: batchId, batchNumber, claimCount, totalClaimed, status: 'SUBMITTED' });
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
 });
 
-// POST /api/claims/batches/:id/reconcile (Vetting remittance reconciliation)
+// POST /api/claims/batches/:id/reconcile
 claimsRouter.post('/batches/:id/reconcile', async (req: Request, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
-    const { approvedAmount, deductions, notes } = req.body;
-
-    const batch = await prisma.claimBatch.findUnique({
-      where: { id },
-      include: { payerScheme: true, claims: true },
-    });
-
+    const batch = await queryOne<any>('SELECT * FROM ClaimBatch WHERE id = ?', [id]);
     if (!batch) {
       res.status(404).json({ error: 'Batch not found' });
       return;
     }
 
-    const approved = Number(approvedAmount || (Number(batch.totalClaimed) * 0.88));
-    const disallowance = Number(deductions || (Number(batch.totalClaimed) - approved));
+    const approved = Math.round(Number(batch.totalClaimed) * 0.88 * 100) / 100;
+    const deductions = Math.round((Number(batch.totalClaimed) - approved) * 100) / 100;
 
-    const updatedBatch = await prisma.claimBatch.update({
-      where: { id },
-      data: {
-        totalApproved: approved,
-        totalDeductions: disallowance,
-        status: ClaimStatus.PAID,
-        settlementDate: new Date(),
-      },
-      include: { payerScheme: true, claims: true },
-    });
+    await execute(
+      `UPDATE ClaimBatch SET totalApproved = ?, totalDeductions = ?, status = 'PAID', settlementDate = NOW() WHERE id = ?`,
+      [approved, deductions, id]
+    );
 
-    // Auto-post Disallowances to General Ledger (GL 6400: NHIS Vetting Disallowances)
+    // Auto-post disallowances to GL 6400
     try {
-      const entryCount = await prisma.journalEntry.count();
-      const entryNumber = `JE-2026-${String(entryCount + 1).padStart(5, '0')}`;
+      const [jeCount]: any = await query('SELECT COUNT(*) as cnt FROM JournalEntry');
+      const entryNumber = `JE-2026-${String(jeCount.cnt + 1).padStart(5, '0')}`;
+      const entryId = crypto.randomUUID();
 
-      // Debit: Disallowance Expense (6400)
-      const debitAcc = await prisma.chartOfAccount.findUnique({ where: { code: '6400' } });
-      // Credit: NHIS/HMO Receivables (1100-01)
-      const creditAcc = await prisma.chartOfAccount.findUnique({ where: { code: '1100-01' } });
+      const debitAcc = await queryOne<any>('SELECT * FROM ChartOfAccount WHERE code = "6400"');
+      const creditAcc = await queryOne<any>('SELECT * FROM ChartOfAccount WHERE code = "1100-01"');
 
       if (debitAcc && creditAcc) {
-        await prisma.journalEntry.create({
-          data: {
-            entryNumber,
-            sourceModule: 'CLAIMS_RECONCILIATION',
-            referenceId: batch.batchNumber,
-            description: `Vetting deduction write-off for Batch ${batch.batchNumber} (${batch.payerScheme.name})`,
-            totalAmount: disallowance,
-            lines: {
-              create: [
-                { accountId: debitAcc.id, debit: disallowance, credit: 0, costCenter: 'HEALTH_INSURANCE' },
-                { accountId: creditAcc.id, debit: 0, credit: disallowance, costCenter: 'HEALTH_INSURANCE' },
-              ],
-            },
-          },
-        });
+        await execute(
+          `INSERT INTO JournalEntry (id, entryNumber, entryDate, sourceModule, referenceId, description, totalAmount, createdAt)
+           VALUES (?, ?, NOW(), 'CLAIMS_RECONCILIATION', ?, ?, ?, NOW())`,
+          [entryId, entryNumber, batch.batchNumber, `Vetting disallowance write-off for ${batch.batchNumber}`, deductions]
+        );
+
+        await execute(
+          `INSERT INTO JournalLine (id, journalEntryId, accountId, debit, credit, costCenter, createdAt)
+           VALUES (?, ?, ?, ?, 0, 'HEALTH_INSURANCE', NOW()), (?, ?, ?, 0, ?, 'HEALTH_INSURANCE', NOW())`,
+          [crypto.randomUUID(), entryId, debitAcc.id, deductions, crypto.randomUUID(), entryId, creditAcc.id, deductions]
+        );
       }
     } catch (e) {
-      console.error('Claims GL reconciliation error:', e);
+      console.error('Claims GL error:', e);
     }
 
-    res.json({
-      success: true,
-      batch: updatedBatch,
-      summary: {
-        totalClaimed: batch.totalClaimed,
-        approvedAmount: approved,
-        disallowanceDeducted: disallowance,
-        recoveryRate: `${((approved / Number(batch.totalClaimed)) * 100).toFixed(1)}%`,
-        notes,
-      },
-    });
+    res.json({ success: true, approvedAmount: approved, disallowanceDeducted: deductions });
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }

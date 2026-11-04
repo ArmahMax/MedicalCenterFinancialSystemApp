@@ -1,6 +1,6 @@
 services:
   # ----------------------------------------------------------------------------
-  # 1. MariaDB Database Service (Port 3308 to avoid conflicts with 3306/3307)
+  # 1. MariaDB Database Service (Port 3308)
   # ----------------------------------------------------------------------------
   db:
     image: mariadb:11
@@ -24,46 +24,29 @@ services:
       - narhbita_network
 
   # ----------------------------------------------------------------------------
-  # 2. Node.js + TypeScript Backend Service
+  # 2. Narh-Bita Hospital Financial Web Application (Port 3050)
   # ----------------------------------------------------------------------------
-  backend:
+  app:
+    image: nbh_finance_app:latest
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: nbh_finance_backend
+    container_name: nbh_finance_app
     restart: always
     environment:
-      NODE_ENV: ${NODE_ENV:-development}
-      PORT: 4000
-      DATABASE_URL: mysql://${DB_USER:-narhbita_admin}:${DB_PASSWORD:-NarhBitaSecure2026!}@db:3306/${DB_NAME:-narhbita_finance_db}
+      IS_DOCKER: "true"
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: ${DB_USER:-narhbita_admin}
+      DB_PASSWORD: ${DB_PASSWORD:-NarhBitaSecure2026!}
+      DB_NAME: ${DB_NAME:-narhbita_finance_db}
+      PORT: 3050
       JWT_SECRET: ${JWT_SECRET:-nbh_finance_super_secret_jwt_key_2026_ghana_hospital}
-      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3050}
     ports:
-      - "4000:4000"
+      - "${PORT:-3050}:3050"
     depends_on:
       db:
         condition: service_healthy
-    networks:
-      - narhbita_network
-
-  # ----------------------------------------------------------------------------
-  # 3. Frontend Web Portal Service (Port 3050)
-  # ----------------------------------------------------------------------------
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    container_name: nbh_finance_frontend
-    restart: always
-    environment:
-      NODE_ENV: ${NODE_ENV:-production}
-      PORT: 3050
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000/api}
-      NEXT_PUBLIC_FACILITY_NAME: ${NEXT_PUBLIC_FACILITY_NAME:-Narh-Bita Hospital}
-    ports:
-      - "3050:3050"
-    depends_on:
-      - backend
     networks:
       - narhbita_network
 
