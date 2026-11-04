@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Narh-Bita Hospital • Financial Management System (HFMS)</title>
-  <!-- Libre Baskerville Font -->
+  <!-- Font Pairing: Chonburi (Headers) + Domine (Body) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Chonburi&family=Domine:wght@400;500;600;700&display=swap" rel="stylesheet">
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Lucide Icons -->
@@ -32,12 +32,26 @@
       --danger: #DC2626;
       --danger-bg: #FEF2F2;
       --danger-border: #FCA5A5;
-      --font-family: 'Libre Baskerville', Georgia, serif;
-      --font-mono: 'Libre Baskerville', Georgia, serif;
+      --font-heading: 'Chonburi', Georgia, serif;
+      --font-body: 'Domine', Georgia, serif;
     }
 
-    *, body, input, select, textarea, button, table, th, td, span, div, p, h1, h2, h3, h4, .font-mono {
-      font-family: 'Libre Baskerville', Georgia, serif !important;
+    /* Body Typography: Domine */
+    *, body, input, select, textarea, button, table, th, td, span, div, p, label, a {
+      font-family: 'Domine', Georgia, serif !important;
+    }
+
+    /* Header & Heading Typography: Chonburi */
+    h1, h2, h3, h4, h5, h6,
+    .font-heading,
+    .font-header,
+    #page-title,
+    .logo-badge,
+    .hospital-title,
+    #role-banner-title {
+      font-family: 'Chonburi', Georgia, serif !important;
+      font-weight: 400 !important;
+      letter-spacing: -0.015em;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -280,7 +294,7 @@
           <i data-lucide="cross" class="w-5 h-5 stroke-[2.5]"></i>
         </span>
         <div class="text-left">
-          <div class="text-lg font-black tracking-tight text-slate-900 leading-none">NARH-BITA HOSPITAL</div>
+          <div class="text-lg font-heading tracking-tight text-slate-900 leading-none">NARH-BITA HOSPITAL</div>
           <div class="text-[11px] text-sky-700 font-bold tracking-wider mt-0.5 uppercase">Financial Management System • Tema Center</div>
         </div>
       </div>
@@ -548,7 +562,7 @@
             <i data-lucide="cross" class="w-5 h-5 stroke-[2.5]"></i>
           </span>
           <div>
-            <div class="text-[15px] font-extrabold text-slate-900 tracking-tight leading-none">NARH-BITA</div>
+            <div class="text-[15px] font-heading text-slate-900 tracking-tight leading-none">NARH-BITA</div>
             <div class="text-[10px] text-slate-500 font-semibold tracking-wider mt-0.5">FINANCE SYSTEM</div>
           </div>
         </div>
