@@ -553,43 +553,17 @@
           </div>
         </div>
         <div class="flex items-center justify-between">
-          <span class="shell-badge">
+          <span class="shell-badge" id="sidebar-shell-badge">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
             FINANCIAL SUITE
           </span>
-          <span class="text-[10px] text-slate-400 font-mono">v1.2 • GHS</span>
+          <span class="text-[10px] text-slate-400 font-mono" id="sidebar-version-badge">v1.2 • GHS</span>
         </div>
       </div>
 
-      <!-- Navigation Menu -->
-      <nav class="sidebar-menu">
-        <div class="menu-section-label">Revenue & Patient Billing</div>
-        <div onclick="switchView('dashboard')" id="nav-dashboard" class="menu-item active">
-          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard Overview
-        </div>
-        <div onclick="switchView('pos')" id="nav-pos" class="menu-item">
-          <i data-lucide="receipt" class="w-4 h-4"></i> Cashier Billing & POS
-        </div>
-        <div onclick="switchView('claims')" id="nav-claims" class="menu-item">
-          <i data-lucide="file-check-2" class="w-4 h-4"></i> NHIS & Private Claims
-        </div>
-        <div onclick="switchView('pharmacy')" id="nav-pharmacy" class="menu-item">
-          <i data-lucide="pill" class="w-4 h-4"></i> Pharmacy Sales & COGS
-        </div>
-
-        <div class="menu-section-label">Financial Control & Staff</div>
-        <div onclick="switchView('doctors')" id="nav-doctors" class="menu-item">
-          <i data-lucide="stethoscope" class="w-4 h-4"></i> Specialist Doctor Payouts
-        </div>
-        <div onclick="switchView('payable')" id="nav-payable" class="menu-item">
-          <i data-lucide="truck" class="w-4 h-4"></i> Accounts Payable (AP)
-        </div>
-        <div onclick="switchView('ledger')" id="nav-ledger" class="menu-item">
-          <i data-lucide="book-open" class="w-4 h-4"></i> General Ledger & COA
-        </div>
-        <div onclick="switchView('pnl')" id="nav-pnl" class="menu-item">
-          <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Profit & Loss (P&L)
-        </div>
+      <!-- Dynamic Navigation Menu (Rendered per role) -->
+      <nav class="sidebar-menu" id="sidebar-menu">
+        <!-- Rendered dynamically by renderSidebarMenu(role) -->
       </nav>
 
       <!-- Sidebar Footer (Active User & Sign Out) -->
@@ -647,6 +621,25 @@
 
       <!-- Viewport Content -->
       <main class="content-viewport">
+
+        <!-- Role-Specific Operational Context Banner -->
+        <div id="role-context-banner" class="mb-5 p-4 bg-white border border-slate-200 rounded-xl shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center font-bold shrink-0 shadow-sm" id="role-banner-icon-box">
+              <i data-lucide="shield" class="w-5 h-5" id="role-banner-icon"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-sm font-extrabold text-slate-900" id="role-banner-title">Cash Office Operations Desk</h3>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded uppercase font-mono bg-emerald-50 text-emerald-700 border border-emerald-200" id="role-banner-tag">Till 1 Active</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5" id="role-banner-subtitle">Patient Billing & Outpatient Point of Sale</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2" id="role-banner-actions">
+            <!-- Dynamic Actions -->
+          </div>
+        </div>
 
         <!-- ===================================================================
              VIEW 1: EXECUTIVE DASHBOARD
@@ -1171,6 +1164,302 @@
           </div>
         </div>
 
+        <!-- ===================================================================
+             VIEW 9: CASHIER TILL SHIFT & SAFE RECONCILIATION
+        ==================================================================== -->
+        <div id="view-shift" class="hidden space-y-6">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Cashier Till Shift Closeout & Vault Handover</h2>
+              <p class="text-xs text-slate-500">Reconcile physical cash drawer notes, MoMo collections, and return float to hospital safe</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-bold flex items-center gap-1.5 font-mono">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Till 1 Status: BALANCED
+              </span>
+            </div>
+          </div>
+
+          <!-- Shift Metrics -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="metric-card">
+              <div class="flex items-center justify-between text-slate-500 text-xs font-bold uppercase tracking-wider">
+                <span>Opening Cash Float</span>
+                <i data-lucide="shield" class="w-4 h-4 text-sky-600"></i>
+              </div>
+              <div class="mt-2 text-2xl font-black text-slate-900 font-mono">GH₵ 200.00</div>
+              <p class="text-[11px] text-slate-500 font-medium mt-1">Disbursed by Vault Custodian</p>
+            </div>
+
+            <div class="metric-card">
+              <div class="flex items-center justify-between text-slate-500 text-xs font-bold uppercase tracking-wider">
+                <span>Physical Cash Collected</span>
+                <i data-lucide="banknote" class="w-4 h-4 text-emerald-600"></i>
+              </div>
+              <div class="mt-2 text-2xl font-black text-slate-900 font-mono">GH₵ 22,700.00</div>
+              <p class="text-[11px] text-emerald-600 font-semibold mt-1">OPD Consultations & Lab Tenders</p>
+            </div>
+
+            <div class="metric-card">
+              <div class="flex items-center justify-between text-slate-500 text-xs font-bold uppercase tracking-wider">
+                <span>Mobile Money (MTN/Telecel)</span>
+                <i data-lucide="smartphone" class="w-4 h-4 text-amber-600"></i>
+              </div>
+              <div class="mt-2 text-2xl font-black text-slate-900 font-mono">GH₵ 84,300.00</div>
+              <p class="text-[11px] text-amber-600 font-semibold mt-1">Instant Bank Sweep Verified</p>
+            </div>
+
+            <div class="metric-card">
+              <div class="flex items-center justify-between text-slate-500 text-xs font-bold uppercase tracking-wider">
+                <span>Total Shift Clearance</span>
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+              </div>
+              <div class="mt-2 text-2xl font-black text-emerald-700 font-mono">GH₵ 107,200.00</div>
+              <p class="text-[11px] text-emerald-600 font-semibold mt-1">Ready for Safe Handover</p>
+            </div>
+          </div>
+
+          <!-- Drawer Reconciliation Table & Safe Handover -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="table-container p-5 lg:col-span-8 space-y-4">
+              <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div>
+                  <h3 class="font-bold text-slate-900 text-sm">Physical Cash Drawer Breakdown</h3>
+                  <p class="text-xs text-slate-500">Bank of Ghana Cedi Denomination Verification</p>
+                </div>
+                <span class="text-xs font-bold text-slate-500 font-mono">Till #1 • Kwame Mensah</span>
+              </div>
+
+              <table class="w-full text-xs">
+                <thead>
+                  <tr class="text-slate-500 border-b border-slate-200">
+                    <th class="py-2 text-left">Denomination</th>
+                    <th class="py-2 text-center">Count</th>
+                    <th class="py-2 text-right">Subtotal</th>
+                    <th class="py-2 text-center">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 font-mono">
+                  <tr>
+                    <td class="py-2 font-bold text-slate-800">GH₵ 200 Note</td>
+                    <td class="py-2 text-center">50</td>
+                    <td class="py-2 text-right font-bold text-slate-900">GH₵ 10,000.00</td>
+                    <td class="py-2 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700">VERIFIED</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 font-bold text-slate-800">GH₵ 100 Note</td>
+                    <td class="py-2 text-center">80</td>
+                    <td class="py-2 text-right font-bold text-slate-900">GH₵ 8,000.00</td>
+                    <td class="py-2 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700">VERIFIED</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 font-bold text-slate-800">GH₵ 50 Note</td>
+                    <td class="py-2 text-center">70</td>
+                    <td class="py-2 text-right font-bold text-slate-900">GH₵ 3,500.00</td>
+                    <td class="py-2 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700">VERIFIED</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 font-bold text-slate-800">GH₵ 20 / 10 / 5 Notes</td>
+                    <td class="py-2 text-center">80</td>
+                    <td class="py-2 text-right font-bold text-slate-900">GH₵ 1,200.00</td>
+                    <td class="py-2 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700">VERIFIED</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 font-bold text-slate-800">Float Return (To Safe)</td>
+                    <td class="py-2 text-center">1</td>
+                    <td class="py-2 text-right font-bold text-sky-700">GH₵ 200.00</td>
+                    <td class="py-2 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-50 text-sky-700">FLOAT LOCKED</span></td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="pt-3 border-t border-slate-200 flex justify-between font-bold text-sm">
+                <span>TOTAL CASH IN TILL:</span>
+                <span class="font-mono text-slate-900">GH₵ 22,900.00</span>
+              </div>
+            </div>
+
+            <!-- Right: Handover Approval Box -->
+            <div class="table-container p-5 lg:col-span-4 space-y-4">
+              <div class="pb-3 border-b border-slate-100">
+                <h3 class="font-bold text-slate-900 text-sm">Safe Handover Sign-off</h3>
+                <p class="text-xs text-slate-500">Dual Authorization Protocol</p>
+              </div>
+
+              <div class="space-y-3 text-xs">
+                <div>
+                  <label class="block text-slate-500 text-[11px] font-bold mb-1">Handing Over Cashier</label>
+                  <input type="text" readonly value="Kwame Mensah (Senior Cashier)" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-800 font-semibold">
+                </div>
+                <div>
+                  <label class="block text-slate-500 text-[11px] font-bold mb-1">Receiving Vault Custodian</label>
+                  <input type="text" readonly value="Victoria Mensah (Head of Finance)" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-800 font-semibold">
+                </div>
+                <div>
+                  <label class="block text-slate-500 text-[11px] font-bold mb-1">Variance Status</label>
+                  <div class="p-2.5 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-800 font-bold font-mono text-center">
+                    VARIANCE: GH₵ 0.00 (EXACT MATCH)
+                  </div>
+                </div>
+                <button onclick="confirmShiftHandover()" class="btn-primary w-full justify-center py-2.5 text-xs font-bold mt-2">
+                  <i data-lucide="lock" class="w-4 h-4"></i> Lock Shift & Transfer to Safe
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===================================================================
+             VIEW 10: INTERNAL AUDIT & TAX COMPLIANCE CONSOLE
+        ==================================================================== -->
+        <div id="view-audit" class="hidden space-y-6">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Internal Audit & Tax Compliance Console</h2>
+              <p class="text-xs text-slate-500">Ghana Revenue Authority (GRA) Withholding Tax Audits, Double-Entry Trial Balance Verification, and Disallowance Leakage Tracking</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 bg-amber-50 text-amber-700 border border-amber-200 rounded-lg text-xs font-bold flex items-center gap-1.5 font-mono">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-amber-600"></i> Audit Scope: FY 2026
+              </span>
+            </div>
+          </div>
+
+          <!-- Audit KPI Metrics Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="metric-card">
+              <div class="flex items-center justify-between text-slate-500 text-xs font-bold uppercase tracking-wider">
+                <span>GRA WHT Total Audited</span>
+                <i data-lucide="receipt-text" class="w-4 h-4 text-sky-600"></i>
+              </div>
+              <div class="mt-2 text-2xl font-black text-slate-900 font-mono">GH₵ 19,842.50</div>
+              <p class="text-[11px] text-emerald-600 font-semibold mt-1">3% Goods (GH₵1.8k) • 7.5% Services (GH₵18k)</p>
+            </div>
+
+            <div class="metric-card">
+              <div class="flex items-center justify-between text-slate-500 text-xs font-bold uppercase tracking-wider">
+                <span>Vetting Cuts (GL 6400)</span>
+                <i data-lucide="file-warning" class="w-4 h-4 text-red-600"></i>
+              </div>
+              <div class="mt-2 text-2xl font-black text-red-600 font-mono">GH₵ 48,200.00</div>
+              <p class="text-[11px] text-slate-500 font-medium mt-1">NHIS & PMHIS Disallowances Written Off</p>
+            </div>
+
+            <div class="metric-card">
+              <div class="flex items-center justify-between text-slate-500 text-xs font-bold uppercase tracking-wider">
+                <span>Trial Balance Integrity</span>
+                <i data-lucide="scale" class="w-4 h-4 text-emerald-600"></i>
+              </div>
+              <div class="mt-2 text-2xl font-black text-emerald-600 font-mono">BALANCED</div>
+              <p class="text-[11px] text-emerald-600 font-semibold mt-1">Total Debits = Total Credits (35 Accounts)</p>
+            </div>
+
+            <div class="metric-card">
+              <div class="flex items-center justify-between text-slate-500 text-xs font-bold uppercase tracking-wider">
+                <span>Cash Float Audits</span>
+                <i data-lucide="check-check" class="w-4 h-4 text-blue-600"></i>
+              </div>
+              <div class="mt-2 text-2xl font-black text-slate-900 font-mono">0 Variance</div>
+              <p class="text-[11px] text-slate-500 font-medium mt-1">100% Cashier Tills Reconciled</p>
+            </div>
+          </div>
+
+          <!-- Audit Tables Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Left: GRA Withholding Tax Schedule -->
+            <div class="table-container p-5 space-y-4">
+              <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div>
+                  <h3 class="font-bold text-slate-900 text-sm">GRA Withholding Tax Remittance Schedule</h3>
+                  <p class="text-xs text-slate-500">Compliance under Income Tax Act 2015 (Act 896)</p>
+                </div>
+                <span class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">COMPLIANT</span>
+              </div>
+              <table class="w-full text-xs">
+                <thead>
+                  <tr class="text-slate-500 border-b border-slate-200">
+                    <th class="py-2 text-left">Beneficiary / Category</th>
+                    <th class="py-2 text-center">Tax Rate</th>
+                    <th class="py-2 text-right">Base Amount</th>
+                    <th class="py-2 text-right">WHT Withheld</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 font-mono">
+                  <tr>
+                    <td class="py-2 font-bold text-slate-800">Earnest Chemists (Goods)</td>
+                    <td class="py-2 text-center text-sky-700 font-bold">3.0%</td>
+                    <td class="py-2 text-right">GH₵ 34,200.00</td>
+                    <td class="py-2 text-right font-bold text-slate-900">GH₵ 1,026.00</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 font-bold text-slate-800">Tobinco Pharma (Goods)</td>
+                    <td class="py-2 text-center text-sky-700 font-bold">3.0%</td>
+                    <td class="py-2 text-right">GH₵ 27,216.67</td>
+                    <td class="py-2 text-right font-bold text-slate-900">GH₵ 816.50</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 font-bold text-slate-800">Dr. E. Narh (OB/GYN Surgery)</td>
+                    <td class="py-2 text-center text-purple-700 font-bold">7.5%</td>
+                    <td class="py-2 text-right">GH₵ 14,700.00</td>
+                    <td class="py-2 text-right font-bold text-slate-900">GH₵ 1,102.50</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 font-bold text-slate-800">Dr. K. Mensah (Orthopedic Surgery)</td>
+                    <td class="py-2 text-center text-purple-700 font-bold">7.5%</td>
+                    <td class="py-2 text-right">GH₵ 225,300.00</td>
+                    <td class="py-2 text-right font-bold text-slate-900">GH₵ 16,897.50</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="pt-3 border-t border-slate-200 flex justify-between font-bold text-xs">
+                <span>TOTAL WHT WITHHELD (GL 2020):</span>
+                <span class="font-mono text-emerald-700">GH₵ 19,842.50</span>
+              </div>
+            </div>
+
+            <!-- Right: Claims Disallowance Audit & Write-Off Control -->
+            <div class="table-container p-5 space-y-4">
+              <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div>
+                  <h3 class="font-bold text-slate-900 text-sm">Vetting Cuts & Claims Leakage Audit</h3>
+                  <p class="text-xs text-slate-500">Post-Audit of NHIS / PMHIS Disallowances (GL 6400)</p>
+                </div>
+                <span class="text-xs font-bold px-2 py-0.5 rounded bg-sky-50 text-sky-700">GL 6400 AUDITED</span>
+              </div>
+              <div class="space-y-3 text-xs">
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                  <div class="flex justify-between font-bold text-slate-800 mb-1">
+                    <span>NHIS E-Claims Oct 2026 Batch</span>
+                    <span class="text-red-600 font-mono">-GH₵ 28,400.00 (10.0%)</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500">Primary Reasons: G-DRG diagnostic coding queries and unverified primary care referrals. Properly booked to GL 6400.</p>
+                </div>
+
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                  <div class="flex justify-between font-bold text-slate-800 mb-1">
+                    <span>Acacia Health Insurance Sept 2026</span>
+                    <span class="text-red-600 font-mono">-GH₵ 11,800.00 (5.4%)</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500">Primary Reasons: Pre-authorization date mismatch on MRI scans. Reconciled and voucher signed.</p>
+                </div>
+
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                  <div class="flex justify-between font-bold text-slate-800 mb-1">
+                    <span>Enterprise & GLICO Private HMOs</span>
+                    <span class="text-red-600 font-mono">-GH₵ 8,000.00 (3.6%)</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500">Primary Reasons: Drug prescription ceiling adjustments. Deductions compliant with contract tariff agreement.</p>
+                </div>
+
+                <div class="pt-2 flex justify-between font-bold">
+                  <span>TOTAL DISALLOWANCES WRITTEN OFF:</span>
+                  <span class="font-mono text-red-600">GH₵ 48,200.00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
       </main>
     </div>
   </div>
@@ -1240,6 +1529,218 @@
     let currentUser = null;
     let authToken = null;
 
+    const ROLE_CONFIGS = {
+      'CASHIER': {
+        title: 'Senior Cashier • Till 1',
+        badge: 'TILL 1 • CASH OFFICE',
+        badgeColor: 'text-sky-800 bg-sky-50 border-sky-200',
+        pulseColor: 'bg-sky-500',
+        version: 'TILL 1 DESK',
+        shiftStatus: 'Till 1 Active • Float GH₵ 200.00',
+        headerRoleClass: 'bg-sky-100 text-sky-800 border-sky-200',
+        avatarBg: 'bg-sky-600',
+        defaultView: 'pos',
+        banner: {
+          icon: 'receipt',
+          iconBg: 'bg-sky-600',
+          title: 'Cashier Till Operations Desk',
+          subtitle: 'Active Outpatient Till (Desk 1) • Invoicing, Co-pay Split & MoMo Inflows',
+          tag: 'TILL 1 • GHS CASH DRAWER',
+          tagClass: 'bg-sky-50 text-sky-700 border-sky-200',
+          actions: `
+            <button onclick="switchView('pos')" class="btn-primary text-xs py-1.5 px-3">
+              <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> New Patient Bill
+            </button>
+            <button onclick="switchView('shift')" class="btn-secondary text-xs py-1.5 px-3">
+              <i data-lucide="vault" class="w-3.5 h-3.5"></i> Shift Reconciliation
+            </button>
+          `
+        },
+        menu: [
+          {
+            section: 'Till Operations',
+            items: [
+              { id: 'pos', label: 'Cashier Billing & POS', icon: 'receipt' },
+              { id: 'pharmacy', label: 'Pharmacy Sales & Billing', icon: 'pill' },
+              { id: 'shift', label: 'Shift Closeout & Reconcile', icon: 'vault' }
+            ]
+          }
+        ]
+      },
+      'FINANCE_DIRECTOR': {
+        title: 'Head of Finance & Chief Accountant',
+        badge: 'CHIEF ACCOUNTANT • GL SUITE',
+        badgeColor: 'text-emerald-800 bg-emerald-50 border-emerald-200',
+        pulseColor: 'bg-emerald-500',
+        version: 'GENERAL LEDGER',
+        shiftStatus: 'Fiscal Year 2026 • General Ledger Active',
+        headerRoleClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        avatarBg: 'bg-emerald-600',
+        defaultView: 'dashboard',
+        banner: {
+          icon: 'landmark',
+          iconBg: 'bg-emerald-600',
+          title: 'Directorate of Financial Services & Accounts',
+          subtitle: 'Hospital-wide Liquidity, Double-Entry General Ledger, Cost of Care & P&L Control',
+          tag: '35 ACCOUNTS BALANCED',
+          tagClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+          actions: `
+            <button onclick="switchView('pnl')" class="btn-primary text-xs py-1.5 px-3">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> View P&L Statement
+            </button>
+            <button onclick="switchView('ledger')" class="btn-secondary text-xs py-1.5 px-3">
+              <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Chart of Accounts
+            </button>
+          `
+        },
+        menu: [
+          {
+            section: 'Financial Control',
+            items: [
+              { id: 'dashboard', label: 'Financial Dashboard', icon: 'layout-dashboard' },
+              { id: 'ledger', label: 'General Ledger & COA', icon: 'book-open' },
+              { id: 'pnl', label: 'Profit & Loss (P&L)', icon: 'bar-chart-3' }
+            ]
+          },
+          {
+            section: 'Payables & Settlements',
+            items: [
+              { id: 'payable', label: 'Accounts Payable & 3% WHT', icon: 'truck' },
+              { id: 'claims', label: 'Claims Remittance Reconcile', icon: 'file-check-2' },
+              { id: 'doctors', label: 'Specialist Doctor Payouts', icon: 'stethoscope' },
+              { id: 'pharmacy', label: 'Drug Inventory & COGS', icon: 'pill' },
+              { id: 'pos', label: 'Cashier Inflows Review', icon: 'receipt' }
+            ]
+          }
+        ]
+      },
+      'CLAIMS_OFFICER': {
+        title: 'Claims Vetting Officer',
+        badge: 'HEALTH INSURANCE DESK',
+        badgeColor: 'text-indigo-800 bg-indigo-50 border-indigo-200',
+        pulseColor: 'bg-indigo-500',
+        version: 'E-CLAIMS VETTING',
+        shiftStatus: 'E-Claims Portal • Oct 2026 Batches',
+        headerRoleClass: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+        avatarBg: 'bg-indigo-600',
+        defaultView: 'claims',
+        banner: {
+          icon: 'file-check-2',
+          iconBg: 'bg-indigo-600',
+          title: 'Health Insurance & Claims Vetting Portal',
+          subtitle: 'NHIS G-DRG Bundles, Private HMO Vetting (Acacia, Nationwide, Enterprise, GLICO, GPHA) & Remittance Reconciliation',
+          tag: '6 APPROVED SCHEMES',
+          tagClass: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+          actions: `
+            <button onclick="generateClaimBatch('NHIS')" class="btn-primary text-xs py-1.5 px-3">
+              <i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i> Batch NHIS Claims
+            </button>
+            <button onclick="generateClaimBatch('ACACIA')" class="btn-secondary text-xs py-1.5 px-3">
+              <i data-lucide="layers" class="w-3.5 h-3.5"></i> Batch Private HMOs
+            </button>
+          `
+        },
+        menu: [
+          {
+            section: 'Health Insurance Operations',
+            items: [
+              { id: 'claims', label: 'NHIS & Private Claims', icon: 'file-check-2' },
+              { id: 'pos', label: 'Patient Billing & Tariffs', icon: 'receipt' },
+              { id: 'pharmacy', label: 'Pharmacy Formulary & Tariffs', icon: 'pill' }
+            ]
+          }
+        ]
+      },
+      'ADMIN': {
+        title: 'Medical Director & Administrator',
+        badge: 'EXECUTIVE DIRECTORATE',
+        badgeColor: 'text-purple-800 bg-purple-50 border-purple-200',
+        pulseColor: 'bg-purple-500',
+        version: 'GOVERNANCE',
+        shiftStatus: 'Directorate Active • Specialist Approvals',
+        headerRoleClass: 'bg-purple-100 text-purple-800 border-purple-200',
+        avatarBg: 'bg-purple-600',
+        defaultView: 'doctors',
+        banner: {
+          icon: 'stethoscope',
+          iconBg: 'bg-purple-600',
+          title: 'Hospital Executive Governance & Clinical Remuneration',
+          subtitle: 'Specialist Procedural 60/40 Revenue Splits, 7.5% GRA Withholding Tax & Clinical Margin Oversight',
+          tag: 'EXECUTIVE CLINICAL GOVERNANCE',
+          tagClass: 'bg-purple-50 text-purple-700 border-purple-200',
+          actions: `
+            <button onclick="calculateDoctorPayout()" class="btn-primary text-xs py-1.5 px-3">
+              <i data-lucide="calculator" class="w-3.5 h-3.5"></i> Calculate Doctor Payout
+            </button>
+            <button onclick="switchView('dashboard')" class="btn-secondary text-xs py-1.5 px-3">
+              <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Executive Overview
+            </button>
+          `
+        },
+        menu: [
+          {
+            section: 'Clinical Governance',
+            items: [
+              { id: 'doctors', label: 'Specialist Doctor Remuneration', icon: 'stethoscope' },
+              { id: 'dashboard', label: 'Executive Dashboard', icon: 'layout-dashboard' },
+              { id: 'pnl', label: 'Hospital P&L & Margins', icon: 'bar-chart-3' }
+            ]
+          },
+          {
+            section: 'Operational Oversight',
+            items: [
+              { id: 'claims', label: 'Insurance Receivables Pipeline', icon: 'file-check-2' },
+              { id: 'payable', label: 'Supplier Procurement Contracts', icon: 'truck' }
+            ]
+          }
+        ]
+      },
+      'INTERNAL_AUDITOR': {
+        title: 'Chief Internal Auditor',
+        badge: 'AUDIT & COMPLIANCE PORTAL',
+        badgeColor: 'text-amber-800 bg-amber-50 border-amber-200',
+        pulseColor: 'bg-amber-500',
+        version: 'RISK & AUDIT',
+        shiftStatus: 'Audit Mode • Read-Only Compliance Trail',
+        headerRoleClass: 'bg-amber-100 text-amber-800 border-amber-200',
+        avatarBg: 'bg-amber-600',
+        defaultView: 'audit',
+        banner: {
+          icon: 'shield-check',
+          iconBg: 'bg-amber-600',
+          title: 'Internal Audit & Tax Compliance Console',
+          subtitle: 'Ghana Revenue Authority Withholding Tax Verification (3% Goods, 7.5% Services), Trial Balance Sanity & Vetting Cuts',
+          tag: 'AUDIT INTEGRITY VERIFIED',
+          tagClass: 'bg-amber-50 text-amber-700 border-amber-200',
+          actions: `
+            <button onclick="switchView('audit')" class="btn-primary text-xs py-1.5 px-3">
+              <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i> Audit Summary
+            </button>
+            <button onclick="switchView('ledger')" class="btn-secondary text-xs py-1.5 px-3">
+              <i data-lucide="scale" class="w-3.5 h-3.5"></i> Audit Trial Balance
+            </button>
+          `
+        },
+        menu: [
+          {
+            section: 'Audit & Compliance',
+            items: [
+              { id: 'audit', label: 'Audit & Risk Console', icon: 'shield-check' },
+              { id: 'ledger', label: 'Trial Balance & Ledger Audit', icon: 'book-open' },
+              { id: 'payable', label: 'AP Invoices & 3% WHT Audit', icon: 'truck' },
+              { id: 'doctors', label: 'Doctor 7.5% WHT Audit', icon: 'stethoscope' },
+              { id: 'claims', label: 'Claims Disallowance Audit', icon: 'file-check-2' },
+              { id: 'shift', label: 'Cashier Till Float Audit', icon: 'vault' }
+            ]
+          }
+        ]
+      }
+    };
+
+    // Role mapping aliases
+    ROLE_CONFIGS['FINANCE_HEAD'] = ROLE_CONFIGS['FINANCE_DIRECTOR'];
+    ROLE_CONFIGS['MEDICAL_DIRECTOR'] = ROLE_CONFIGS['ADMIN'];
+
     function getCurrentUser() {
       if (currentUser) return currentUser;
       const stored = localStorage.getItem('nbh_user');
@@ -1255,45 +1756,99 @@
       return authToken;
     }
 
+    function renderSidebarMenu(role) {
+      const config = ROLE_CONFIGS[role] || ROLE_CONFIGS['FINANCE_DIRECTOR'];
+      const menuContainer = document.getElementById('sidebar-menu');
+      if (!menuContainer) return;
+
+      menuContainer.innerHTML = config.menu.map(sec => `
+        <div class="menu-section-label">${sec.section}</div>
+        ${sec.items.map(item => `
+          <div onclick="switchView('${item.id}')" id="nav-${item.id}" class="menu-item ${item.id === config.defaultView ? 'active' : ''}">
+            <i data-lucide="${item.icon}" class="w-4 h-4"></i> ${item.label}
+          </div>
+        `).join('')}
+      `).join('');
+
+      lucide.createIcons();
+    }
+
     function applyUserSession(user) {
       if (!user) return;
       currentUser = user;
-
-      const roleDisplayMap = {
-        'CASHIER': 'Senior Cashier • Till 1',
-        'FINANCE_DIRECTOR': 'Head of Finance',
-        'CLAIMS_OFFICER': 'Claims Vetting Officer',
-        'ADMIN': 'Medical Director & Admin',
-        'INTERNAL_AUDITOR': 'Chief Internal Auditor'
-      };
+      const config = ROLE_CONFIGS[user.role] || ROLE_CONFIGS['FINANCE_DIRECTOR'];
 
       const initials = user.fullName
         ? user.fullName.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()
         : 'NB';
 
-      const formattedRole = roleDisplayMap[user.role] || user.role || 'Staff Member';
-
-      // Sidebar Footer Elements
+      // 1. Sidebar Footer Elements
       const userDisplayName = document.getElementById('user-display-name');
       const userDisplayRole = document.getElementById('user-display-role');
       const userAvatar = document.getElementById('user-avatar');
 
       if (userDisplayName) userDisplayName.innerText = user.fullName || 'Staff User';
-      if (userDisplayRole) userDisplayRole.innerText = formattedRole;
-      if (userAvatar) userAvatar.innerText = initials;
+      if (userDisplayRole) userDisplayRole.innerText = config.title;
+      if (userAvatar) {
+        userAvatar.innerText = initials;
+        userAvatar.className = `w-8 h-8 rounded-full ${config.avatarBg} text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs`;
+      }
 
-      // Top Bar Elements
+      // 2. Sidebar Header Badges
+      const shellBadge = document.getElementById('sidebar-shell-badge');
+      const versionBadge = document.getElementById('sidebar-version-badge');
+      if (shellBadge) {
+        shellBadge.className = `shell-badge ${config.badgeColor}`;
+        shellBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${config.pulseColor} animate-pulse"></span> ${config.badge}`;
+      }
+      if (versionBadge) {
+        versionBadge.innerText = `v1.2 • ${config.version}`;
+      }
+
+      // 3. Top Bar Elements
       const headerName = document.getElementById('header-user-name');
       const headerRole = document.getElementById('header-user-role-badge');
       const headerAvatar = document.getElementById('header-user-avatar');
       const shiftPill = document.getElementById('shift-status-pill');
 
       if (headerName) headerName.innerText = user.fullName || 'Staff User';
-      if (headerRole) headerRole.innerText = user.role || 'STAFF';
-      if (headerAvatar) headerAvatar.innerText = initials;
-      if (shiftPill) {
-        shiftPill.innerText = user.role === 'CASHIER' ? 'Till 1 Active' : 'Session Active';
+      if (headerRole) {
+        headerRole.innerText = user.role || 'STAFF';
+        headerRole.className = `text-[10px] px-1.5 py-0.5 rounded font-bold uppercase font-mono ${config.headerRoleClass}`;
       }
+      if (headerAvatar) {
+        headerAvatar.innerText = initials;
+        headerAvatar.className = `w-5 h-5 rounded-full ${config.avatarBg} text-white flex items-center justify-center font-bold text-[10px]`;
+      }
+      if (shiftPill) {
+        shiftPill.innerText = config.shiftStatus;
+      }
+
+      // 4. Role Context Banner
+      const bannerIconBox = document.getElementById('role-banner-icon-box');
+      const bannerIcon = document.getElementById('role-banner-icon');
+      const bannerTitle = document.getElementById('role-banner-title');
+      const bannerSubtitle = document.getElementById('role-banner-subtitle');
+      const bannerTag = document.getElementById('role-banner-tag');
+      const bannerActions = document.getElementById('role-banner-actions');
+
+      if (bannerIconBox) bannerIconBox.className = `w-10 h-10 rounded-xl ${config.banner.iconBg} text-white flex items-center justify-center font-bold shrink-0 shadow-sm`;
+      if (bannerIcon) bannerIcon.setAttribute('data-lucide', config.banner.icon);
+      if (bannerTitle) bannerTitle.innerText = config.banner.title;
+      if (bannerSubtitle) bannerSubtitle.innerText = config.banner.subtitle;
+      if (bannerTag) {
+        bannerTag.innerText = config.banner.tag;
+        bannerTag.className = `text-[10px] font-bold px-2 py-0.5 rounded uppercase font-mono ${config.banner.tagClass}`;
+      }
+      if (bannerActions) {
+        bannerActions.innerHTML = config.banner.actions;
+      }
+
+      // 5. Render tailored sidebar menu
+      renderSidebarMenu(user.role);
+
+      // 6. Switch to the role's default landing view
+      switchView(config.defaultView);
     }
 
     async function handleLoginSubmit(event) {
@@ -1480,18 +2035,24 @@
       if (activeNav) activeNav.classList.add('active');
 
       const titles = {
-        dashboard: 'Financial Dashboard',
-        pos: 'Cashier Point of Sale & Checkout',
+        dashboard: 'Financial Dashboard & Executive Overview',
+        pos: 'Cashier Point of Sale & Checkout Desk',
         claims: 'Health Insurance Claims & Vetting Desk',
         pharmacy: 'Pharmacy Sales & Drug Costing (COGS)',
         doctors: 'Visiting Specialist Remuneration',
         payable: 'Accounts Payable & Suppliers',
         ledger: 'General Ledger & Chart of Accounts',
         pnl: 'Profit & Loss Statement (P&L)',
+        shift: 'Cashier Shift Closeout & Vault Handover',
+        audit: 'Internal Audit & Regulatory Tax Compliance Console',
       };
       document.getElementById('page-title').innerText = titles[viewId] || 'Hospital Finance System';
 
       lucide.createIcons();
+    }
+
+    function confirmShiftHandover() {
+      alert('Cashier Till Handover Confirmed!\n\nTill 1 drawer float (GH₵ 200.00) and shift cash collections (GH₵ 22,700.00) transferred to Hospital Vault.\nDual sign-off completed: Kwame Mensah (Senior Cashier) & Victoria Mensah (Head of Finance).');
     }
 
     // Load Dashboard
