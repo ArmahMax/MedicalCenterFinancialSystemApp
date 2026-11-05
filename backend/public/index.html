@@ -622,17 +622,17 @@
         <!-- Rendered dynamically by renderSidebarMenu(role) -->
       </nav>
 
-      <!-- Sidebar Footer (Active User & Sign Out) -->
+      <!-- Sidebar Footer (Active User, Role & Only Sign Out Button) -->
       <div class="sidebar-footer">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2.5 overflow-hidden">
-            <div class="w-8 h-8 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-xs shrink-0" id="user-avatar">KM</div>
-            <div class="overflow-hidden">
-              <div class="user-name text-xs font-bold text-slate-800 truncate" id="user-display-name">Kwame Mensah</div>
-              <div class="user-role text-[10px] text-slate-500 font-semibold truncate" id="user-display-role">Senior Cashier • Till 1</div>
+        <div class="flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5 overflow-hidden min-w-0">
+            <div class="w-8 h-8 rounded-full bg-[#272757] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs" id="user-avatar">KM</div>
+            <div class="overflow-hidden min-w-0">
+              <div class="user-name text-xs font-bold text-[#0F0E47] truncate" id="user-display-name">Kwame Mensah</div>
+              <div class="user-role text-[10px] text-[#505081] font-semibold truncate" id="user-display-role">Senior Cashier • Till 1</div>
             </div>
           </div>
-          <button onclick="handleLogout()" title="Sign Out" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md transition flex items-center justify-center">
+          <button onclick="handleLogout()" title="Sign Out of HFMS" class="p-1.5 text-[#505081] hover:text-red-600 hover:bg-red-50 rounded-lg border border-transparent hover:border-red-100 transition flex items-center justify-center cursor-pointer shrink-0">
             <i data-lucide="log-out" class="w-4 h-4"></i>
           </button>
         </div>
@@ -659,19 +659,6 @@
             <i data-lucide="clock" class="w-3.5 h-3.5 text-[#505081]"></i>
             <span id="shift-status-pill">Till 1 Active</span>
           </div>
-
-          <!-- Active Staff Pill -->
-          <div class="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#F7F7FA] border border-[#E1E2EC]">
-            <div class="w-5 h-5 rounded-full bg-[#272757] text-white flex items-center justify-center font-bold text-[10px]" id="header-user-avatar">KM</div>
-            <div class="text-xs font-bold text-[#0F0E47] leading-none" id="header-user-name">Kwame Mensah</div>
-            <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#EBEBF5] text-[#272757] font-bold uppercase font-mono border border-[#D5D5E8]" id="header-user-role-badge">CASHIER</span>
-          </div>
-
-          <!-- Sign Out Button -->
-          <button onclick="handleLogout()" class="px-2.5 py-1 rounded-lg border border-[#E1E2EC] hover:border-red-200 bg-white hover:bg-red-50 text-[#505081] hover:text-red-700 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
-            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-            <span>Sign Out</span>
-          </button>
         </div>
       </header>
 
@@ -1862,20 +1849,7 @@
       }
 
       // 3. Top Bar Elements
-      const headerName = document.getElementById('header-user-name');
-      const headerRole = document.getElementById('header-user-role-badge');
-      const headerAvatar = document.getElementById('header-user-avatar');
       const shiftPill = document.getElementById('shift-status-pill');
-
-      if (headerName) headerName.innerText = user.fullName || 'Staff User';
-      if (headerRole) {
-        headerRole.innerText = user.role || 'STAFF';
-        headerRole.className = `text-[10px] px-1.5 py-0.5 rounded font-bold uppercase font-mono ${config.headerRoleClass}`;
-      }
-      if (headerAvatar) {
-        headerAvatar.innerText = initials;
-        headerAvatar.className = `w-5 h-5 rounded-full ${config.avatarBg} text-white flex items-center justify-center font-bold text-[10px]`;
-      }
       if (shiftPill) {
         shiftPill.innerText = config.shiftStatus;
       }
