@@ -8,24 +8,63 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Chonburi&family=Domine:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <!-- Tailwind CSS -->
+  <!-- Tailwind CSS & Figma Blue Eclipse Configuration -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            eclipse: {
+              darkest: '#0F0E47',
+              deep: '#272757',
+              mid: '#505081',
+              soft: '#8686AC',
+              light: '#EBEBF5',
+              subtle: '#F4F4F9',
+            },
+            sky: {
+              50: '#F4F4F9',
+              100: '#EBEBF5',
+              200: '#D5D5E8',
+              300: '#B0B0CE',
+              400: '#8686AC',
+              500: '#676798',
+              600: '#505081',
+              700: '#272757',
+              800: '#1D1D45',
+              900: '#0F0E47',
+            }
+          }
+        }
+      }
+    };
+  </script>
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
     :root {
-      --primary: #0284C7;
-      --primary-dark: #0369A1;
-      --primary-light: #E0F2FE;
-      --primary-soft: #F0F9FF;
-      --background: #F8FAFC;
+      /* Figma Blue Eclipse Core Palette */
+      --eclipse-darkest: #0F0E47;  /* Deepest Midnight Navy */
+      --eclipse-deep: #272757;     /* Dark Twilight Eclipse */
+      --eclipse-mid: #505081;      /* Slate Eclipse */
+      --eclipse-soft: #8686AC;     /* Soft Atmospheric Blue-Slate */
+
+      /* Semantic Palette Variables */
+      --primary: #272757;
+      --primary-dark: #0F0E47;
+      --primary-mid: #505081;
+      --primary-light: #EBEBF5;
+      --primary-soft: #F4F4F9;
+      --background: #F7F7FA;
       --surface: #FFFFFF;
-      --border: #E2E8F0;
-      --border-focus: #0284C7;
-      --text-primary: #0F172A;
-      --text-secondary: #475569;
-      --text-muted: #64748B;
+      --border: #E1E2EC;
+      --border-focus: #505081;
+      --text-primary: #0F0E47;
+      --text-secondary: #272757;
+      --text-muted: #505081;
+      --text-subtle: #8686AC;
       --success: #16A34A;
       --success-bg: #F0FDF4;
       --success-border: #BBF7D0;
@@ -73,7 +112,7 @@
     #login-screen {
       min-height: 100vh;
       width: 100vw;
-      background-color: #F8FAFC;
+      background-color: var(--background);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -119,19 +158,19 @@
       font-weight: 800;
       font-size: 16px;
       letter-spacing: -0.3px;
-      color: var(--primary-dark);
+      color: var(--eclipse-darkest);
     }
 
     .logo-icon {
       width: 30px;
       height: 30px;
-      background: var(--primary);
+      background: var(--eclipse-darkest);
       color: #ffffff;
       border-radius: 8px;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 2px 4px rgba(2, 132, 199, 0.25);
+      box-shadow: 0 2px 6px rgba(15, 14, 71, 0.25);
     }
 
     .shell-badge {
@@ -145,8 +184,8 @@
       letter-spacing: 0.5px;
       text-transform: uppercase;
       background: var(--primary-soft);
-      color: var(--primary-dark);
-      border: 1px solid var(--primary-light);
+      color: var(--eclipse-deep);
+      border: 1px solid var(--border);
     }
 
     .sidebar-menu {
@@ -169,7 +208,7 @@
       align-items: center;
       gap: 10px;
       padding: 9px 12px;
-      color: var(--text-secondary);
+      color: var(--text-muted);
       border-radius: 6px;
       margin-bottom: 3px;
       font-weight: 600;
@@ -181,20 +220,20 @@
 
     .menu-item:hover {
       background-color: var(--primary-soft);
-      color: var(--primary-dark);
+      color: var(--eclipse-darkest);
     }
 
     .menu-item.active {
       background-color: var(--primary-light);
-      color: var(--primary-dark);
+      color: var(--eclipse-darkest);
       font-weight: 700;
-      border-left-color: var(--primary-dark);
+      border-left-color: var(--eclipse-deep);
     }
 
     .sidebar-footer {
       padding: 14px 16px;
       border-top: 1px solid var(--border);
-      background: #F8FAFC;
+      background: var(--primary-soft);
     }
 
     /* Top Bar */
@@ -214,7 +253,7 @@
       padding: 24px;
       overflow-y: auto;
       min-height: 0;
-      background: #F8FAFC;
+      background: var(--background);
     }
 
     /* Cards & Components */
@@ -223,15 +262,16 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 18px 20px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-      transition: border-color 0.15s ease;
+      box-shadow: 0 1px 4px rgba(15, 14, 71, 0.04);
+      transition: all 0.15s ease;
     }
     .metric-card:hover {
-      border-color: #CBD5E1;
+      border-color: var(--eclipse-mid);
+      box-shadow: 0 4px 12px rgba(15, 14, 71, 0.08);
     }
 
     .btn-primary {
-      background: var(--primary);
+      background: var(--eclipse-deep);
       color: #ffffff;
       font-weight: 600;
       padding: 8px 16px;
@@ -240,17 +280,18 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: background 0.15s ease;
+      transition: background 0.15s ease, box-shadow 0.15s ease;
       cursor: pointer;
+      box-shadow: 0 2px 4px rgba(39, 39, 87, 0.2);
     }
     .btn-primary:hover {
-      background: var(--primary-dark);
+      background: var(--eclipse-darkest);
     }
 
     .btn-secondary {
       background: #ffffff;
       border: 1px solid var(--border);
-      color: var(--text-secondary);
+      color: var(--eclipse-deep);
       font-weight: 600;
       padding: 8px 14px;
       border-radius: 8px;
@@ -262,8 +303,9 @@
       transition: all 0.15s ease;
     }
     .btn-secondary:hover {
-      background: #F1F5F9;
-      color: var(--text-primary);
+      background: var(--primary-soft);
+      color: var(--eclipse-darkest);
+      border-color: var(--eclipse-mid);
     }
 
     .table-container {
@@ -271,7 +313,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       overflow: hidden;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+      box-shadow: 0 1px 4px rgba(15, 14, 71, 0.03);
     }
 
     @media print {
@@ -289,16 +331,16 @@
   <div id="login-screen">
     <!-- Header Hospital Branding -->
     <div class="max-w-5xl w-full mb-6 text-center">
-      <div class="inline-flex items-center gap-3 px-4 py-2 rounded-xl bg-white border border-slate-200 shadow-sm mb-3">
-        <span class="w-9 h-9 rounded-lg bg-sky-600 text-white flex items-center justify-center shadow-md shadow-sky-600/20">
+      <div class="inline-flex items-center gap-3 px-4 py-2 rounded-xl bg-white border border-[#E1E2EC] shadow-sm mb-3">
+        <span class="w-9 h-9 rounded-lg bg-[#0F0E47] text-white flex items-center justify-center shadow-md shadow-[#0F0E47]/25">
           <i data-lucide="cross" class="w-5 h-5 stroke-[2.5]"></i>
         </span>
         <div class="text-left">
-          <div class="text-lg font-heading tracking-tight text-slate-900 leading-none">NARH-BITA HOSPITAL</div>
-          <div class="text-[11px] text-sky-700 font-bold tracking-wider mt-0.5 uppercase">Financial Management System • Tema Center</div>
+          <div class="text-lg font-heading tracking-tight text-[#0F0E47] leading-none">NARH-BITA HOSPITAL</div>
+          <div class="text-[11px] text-[#272757] font-bold tracking-wider mt-0.5 uppercase">Financial Management System • Tema Center</div>
         </div>
       </div>
-      <p class="text-xs text-slate-500 max-w-xl mx-auto">
+      <p class="text-xs text-[#505081] max-w-xl mx-auto">
         Hospital Finance, Cashier Till POS, NHIS/PMHIS Claims Vetting, Pharmacy COGS, Specialist Remuneration & General Ledger.
       </p>
     </div>
@@ -307,13 +349,13 @@
     <div class="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       
       <!-- Left Column: Staff Sign In Form (5 cols) -->
-      <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 shadow-sm">
-        <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+      <div class="lg:col-span-5 bg-white border border-[#E1E2EC] rounded-2xl p-6 sm:p-7 shadow-sm">
+        <div class="flex items-center justify-between pb-4 border-b border-[#E1E2EC] mb-5">
           <div>
-            <h1 class="text-base font-extrabold text-slate-900">Staff Portal Sign In</h1>
-            <p class="text-xs text-slate-500 mt-0.5">Enter your hospital staff credentials</p>
+            <h1 class="text-base font-extrabold text-[#0F0E47]">Staff Portal Sign In</h1>
+            <p class="text-xs text-[#505081] mt-0.5">Enter your hospital staff credentials</p>
           </div>
-          <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center border border-sky-100">
+          <div class="w-9 h-9 rounded-xl bg-[#EBEBF5] text-[#272757] flex items-center justify-center border border-[#D5D5E8]">
             <i data-lucide="lock" class="w-4 h-4"></i>
           </div>
         </div>
@@ -327,9 +369,9 @@
         <!-- Form -->
         <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
           <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5" for="login-username">Staff Username or Email</label>
+            <label class="block text-xs font-bold text-[#272757] uppercase tracking-wider mb-1.5" for="login-username">Staff Username or Email</label>
             <div class="relative">
-              <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+              <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#8686AC]">
                 <i data-lucide="user" class="w-4 h-4"></i>
               </span>
               <input 
@@ -337,20 +379,20 @@
                 type="text" 
                 required 
                 placeholder="e.g. nbh.cashier or cashier@narhbita.com.gh"
-                class="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 bg-slate-50/50 hover:bg-white text-slate-900 font-medium transition"
+                class="w-full pl-9 pr-3 py-2 text-xs border border-[#E1E2EC] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#505081] focus:border-[#505081] bg-[#F7F7FA] hover:bg-white text-[#0F0E47] font-medium transition"
               />
             </div>
           </div>
 
           <div>
             <div class="flex items-center justify-between mb-1.5">
-              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider" for="login-password">Password</label>
-              <button type="button" onclick="togglePasswordVisibility()" class="text-[11px] text-sky-600 hover:text-sky-800 font-semibold flex items-center gap-1">
+              <label class="block text-xs font-bold text-[#272757] uppercase tracking-wider" for="login-password">Password</label>
+              <button type="button" onclick="togglePasswordVisibility()" class="text-[11px] text-[#505081] hover:text-[#0F0E47] font-semibold flex items-center gap-1">
                 <span id="pw-toggle-text">Show</span>
               </button>
             </div>
             <div class="relative">
-              <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+              <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#8686AC]">
                 <i data-lucide="key-round" class="w-4 h-4"></i>
               </span>
               <input 
@@ -358,17 +400,17 @@
                 type="password" 
                 required 
                 placeholder="••••••••••••"
-                class="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 bg-slate-50/50 hover:bg-white text-slate-900 font-mono transition"
+                class="w-full pl-9 pr-3 py-2 text-xs border border-[#E1E2EC] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#505081] focus:border-[#505081] bg-[#F7F7FA] hover:bg-white text-[#0F0E47] font-mono transition"
               />
             </div>
           </div>
 
           <div class="flex items-center justify-between text-xs pt-1">
-            <label class="flex items-center gap-2 cursor-pointer select-none text-slate-600">
-              <input type="checkbox" id="login-remember" checked class="rounded border-slate-300 text-sky-600 focus:ring-sky-500">
+            <label class="flex items-center gap-2 cursor-pointer select-none text-[#272757]">
+              <input type="checkbox" id="login-remember" checked class="rounded border-[#D5D5E8] text-[#272757] focus:ring-[#505081]">
               <span>Remember shift session</span>
             </label>
-            <span class="text-[11px] text-slate-400 font-mono">JWT 12h valid</span>
+            <span class="text-[11px] text-[#8686AC] font-mono">JWT 12h valid</span>
           </div>
 
           <button 
@@ -381,8 +423,8 @@
           </button>
         </form>
 
-        <div class="mt-5 pt-4 border-t border-slate-100 text-[11px] text-slate-400 space-y-1">
-          <div class="flex items-center gap-1.5 text-slate-500 font-semibold">
+        <div class="mt-5 pt-4 border-t border-[#E1E2EC] text-[11px] text-[#8686AC] space-y-1">
+          <div class="flex items-center gap-1.5 text-[#505081] font-semibold">
             <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i>
             <span>Protected by Narh-Bita Security Protocol</span>
           </div>
@@ -391,33 +433,33 @@
       </div>
 
       <!-- Right Column: Staff Credentials & Quick-Select (7 cols) -->
-      <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 shadow-sm space-y-4">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+      <div class="lg:col-span-7 bg-white border border-[#E1E2EC] rounded-2xl p-6 sm:p-7 shadow-sm space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-[#E1E2EC]">
           <div>
-            <h2 class="text-base font-extrabold text-slate-900">Authorized Staff Credentials</h2>
-            <p class="text-xs text-slate-500">Click any staff account below to auto-fill & log in immediately</p>
+            <h2 class="text-base font-extrabold text-[#0F0E47]">Authorized Staff Credentials</h2>
+            <p class="text-xs text-[#505081]">Click any staff account below to auto-fill & log in immediately</p>
           </div>
-          <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> 5 Active Roles
+          <span class="px-2.5 py-1 rounded-full bg-[#EBEBF5] text-[#0F0E47] border border-[#D5D5E8] text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#505081] animate-pulse"></span> 5 Active Roles
           </span>
         </div>
 
         <!-- Universal Password Callout Banner -->
-        <div class="p-3 bg-sky-50 border border-sky-100 rounded-xl flex items-center justify-between">
+        <div class="p-3 bg-[#F4F4F9] border border-[#E1E2EC] rounded-xl flex items-center justify-between">
           <div class="flex items-center gap-2.5">
-            <div class="w-7 h-7 rounded-lg bg-sky-600 text-white flex items-center justify-center font-mono font-bold text-xs">
+            <div class="w-7 h-7 rounded-lg bg-[#0F0E47] text-white flex items-center justify-center font-mono font-bold text-xs">
               <i data-lucide="key" class="w-3.5 h-3.5"></i>
             </div>
             <div>
-              <div class="text-[11px] text-sky-900 font-bold uppercase tracking-wider">Universal Staff Password:</div>
-              <div class="text-xs font-mono font-bold text-sky-700">NarhBita2026!</div>
+              <div class="text-[11px] text-[#0F0E47] font-bold uppercase tracking-wider">Universal Staff Password:</div>
+              <div class="text-xs font-mono font-bold text-[#272757]">NarhBita2026!</div>
             </div>
           </div>
           <button 
             type="button" 
             onclick="copyUniversalPassword()" 
             id="btn-copy-pw"
-            class="px-2.5 py-1 bg-white hover:bg-sky-100 border border-sky-200 rounded-lg text-[11px] font-bold text-sky-700 transition flex items-center gap-1"
+            class="px-2.5 py-1 bg-white hover:bg-[#EBEBF5] border border-[#D5D5E8] rounded-lg text-[11px] font-bold text-[#272757] transition flex items-center gap-1 cursor-pointer"
           >
             <i data-lucide="copy" class="w-3 h-3"></i>
             <span id="copy-pw-label">Copy Password</span>
@@ -427,22 +469,22 @@
         <!-- Staff Account Cards Grid -->
         <div class="space-y-2.5" id="staff-credential-cards">
           <!-- Card 1: Senior Cashier -->
-          <div onclick="quickSelectStaff('nbh.cashier', 'NarhBita2026!')" class="p-3 rounded-xl border border-slate-200 hover:border-sky-400 hover:bg-sky-50/50 cursor-pointer transition flex items-center justify-between group">
+          <div onclick="quickSelectStaff('nbh.cashier', 'NarhBita2026!')" class="p-3 rounded-xl border border-[#E1E2EC] hover:border-[#505081] hover:bg-[#F4F4F9] cursor-pointer transition flex items-center justify-between group">
             <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-xs shrink-0 group-hover:bg-sky-600 group-hover:text-white transition">
+              <div class="w-9 h-9 rounded-xl bg-[#EBEBF5] text-[#272757] flex items-center justify-center font-bold text-xs shrink-0 group-hover:bg-[#272757] group-hover:text-white transition">
                 KM
               </div>
               <div>
                 <div class="flex items-center gap-2">
-                  <span class="text-xs font-extrabold text-slate-900">Kwame Mensah</span>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-bold">CASHIER</span>
+                  <span class="text-xs font-extrabold text-[#0F0E47]">Kwame Mensah</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#EBEBF5] text-[#272757] border border-[#D5D5E8] font-bold">CASHIER</span>
                 </div>
-                <div class="text-[11px] text-slate-500 font-medium">Senior Cashier • OPD & Pharmacy Cash Office</div>
-                <div class="text-[10px] text-slate-400 font-mono mt-0.5">nbh.cashier • cashier@narhbita.com.gh</div>
+                <div class="text-[11px] text-[#505081] font-medium">Senior Cashier • OPD & Pharmacy Cash Office</div>
+                <div class="text-[10px] text-[#8686AC] font-mono mt-0.5">nbh.cashier • cashier@narhbita.com.gh</div>
               </div>
             </div>
             <div class="text-right">
-              <span class="px-2 py-1 bg-white border border-slate-200 group-hover:border-sky-300 rounded text-[11px] font-bold text-sky-700 group-hover:bg-sky-600 group-hover:text-white transition inline-flex items-center gap-1">
+              <span class="px-2 py-1 bg-white border border-[#E1E2EC] group-hover:border-[#505081] rounded text-[11px] font-bold text-[#272757] group-hover:bg-[#272757] group-hover:text-white transition inline-flex items-center gap-1">
                 <span>Sign In</span>
                 <i data-lucide="arrow-right" class="w-3 h-3"></i>
               </span>
@@ -450,22 +492,22 @@
           </div>
 
           <!-- Card 2: Head of Finance -->
-          <div onclick="quickSelectStaff('nbh.finance', 'NarhBita2026!')" class="p-3 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/50 cursor-pointer transition flex items-center justify-between group">
+          <div onclick="quickSelectStaff('nbh.finance', 'NarhBita2026!')" class="p-3 rounded-xl border border-[#E1E2EC] hover:border-[#0F0E47] hover:bg-[#F4F4F9] cursor-pointer transition flex items-center justify-between group">
             <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition">
+              <div class="w-9 h-9 rounded-xl bg-[#EBEBF5] text-[#0F0E47] flex items-center justify-center font-bold text-xs shrink-0 group-hover:bg-[#0F0E47] group-hover:text-white transition">
                 VM
               </div>
               <div>
                 <div class="flex items-center gap-2">
-                  <span class="text-xs font-extrabold text-slate-900">Victoria Mensah</span>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">FINANCE DIRECTOR</span>
+                  <span class="text-xs font-extrabold text-[#0F0E47]">Victoria Mensah</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#EBEBF5] text-[#0F0E47] border border-[#8686AC] font-bold">FINANCE DIRECTOR</span>
                 </div>
-                <div class="text-[11px] text-slate-500 font-medium">Head of Finance • General Ledger & P&L Control</div>
-                <div class="text-[10px] text-slate-400 font-mono mt-0.5">nbh.finance • finance@narhbita.com.gh</div>
+                <div class="text-[11px] text-[#505081] font-medium">Head of Finance • General Ledger & P&L Control</div>
+                <div class="text-[10px] text-[#8686AC] font-mono mt-0.5">nbh.finance • finance@narhbita.com.gh</div>
               </div>
             </div>
             <div class="text-right">
-              <span class="px-2 py-1 bg-white border border-slate-200 group-hover:border-emerald-300 rounded text-[11px] font-bold text-emerald-700 group-hover:bg-emerald-600 group-hover:text-white transition inline-flex items-center gap-1">
+              <span class="px-2 py-1 bg-white border border-[#E1E2EC] group-hover:border-[#0F0E47] rounded text-[11px] font-bold text-[#0F0E47] group-hover:bg-[#0F0E47] group-hover:text-white transition inline-flex items-center gap-1">
                 <span>Sign In</span>
                 <i data-lucide="arrow-right" class="w-3 h-3"></i>
               </span>
@@ -473,22 +515,22 @@
           </div>
 
           <!-- Card 3: Claims Vetting Officer -->
-          <div onclick="quickSelectStaff('nbh.claims', 'NarhBita2026!')" class="p-3 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 cursor-pointer transition flex items-center justify-between group">
+          <div onclick="quickSelectStaff('nbh.claims', 'NarhBita2026!')" class="p-3 rounded-xl border border-[#E1E2EC] hover:border-[#505081] hover:bg-[#F4F4F9] cursor-pointer transition flex items-center justify-between group">
             <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-xs shrink-0 group-hover:bg-indigo-600 group-hover:text-white transition">
+              <div class="w-9 h-9 rounded-xl bg-[#EBEBF5] text-[#505081] flex items-center justify-center font-bold text-xs shrink-0 group-hover:bg-[#505081] group-hover:text-white transition">
                 AB
               </div>
               <div>
                 <div class="flex items-center gap-2">
-                  <span class="text-xs font-extrabold text-slate-900">Akosua Boadi</span>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold">CLAIMS OFFICER</span>
+                  <span class="text-xs font-extrabold text-[#0F0E47]">Akosua Boadi</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#EBEBF5] text-[#505081] border border-[#D5D5E8] font-bold">CLAIMS OFFICER</span>
                 </div>
-                <div class="text-[11px] text-slate-500 font-medium">Claims Vetting Officer • NHIS & Private Insurance Batches</div>
-                <div class="text-[10px] text-slate-400 font-mono mt-0.5">nbh.claims • claims@narhbita.com.gh</div>
+                <div class="text-[11px] text-[#505081] font-medium">Claims Vetting Officer • NHIS & Private Insurance Batches</div>
+                <div class="text-[10px] text-[#8686AC] font-mono mt-0.5">nbh.claims • claims@narhbita.com.gh</div>
               </div>
             </div>
             <div class="text-right">
-              <span class="px-2 py-1 bg-white border border-slate-200 group-hover:border-indigo-300 rounded text-[11px] font-bold text-indigo-700 group-hover:bg-indigo-600 group-hover:text-white transition inline-flex items-center gap-1">
+              <span class="px-2 py-1 bg-white border border-[#E1E2EC] group-hover:border-[#505081] rounded text-[11px] font-bold text-[#505081] group-hover:bg-[#505081] group-hover:text-white transition inline-flex items-center gap-1">
                 <span>Sign In</span>
                 <i data-lucide="arrow-right" class="w-3 h-3"></i>
               </span>
@@ -496,22 +538,22 @@
           </div>
 
           <!-- Card 4: Medical Director -->
-          <div onclick="quickSelectStaff('nbh.admin', 'NarhBita2026!')" class="p-3 rounded-xl border border-slate-200 hover:border-purple-400 hover:bg-purple-50/50 cursor-pointer transition flex items-center justify-between group">
+          <div onclick="quickSelectStaff('nbh.admin', 'NarhBita2026!')" class="p-3 rounded-xl border border-[#E1E2EC] hover:border-[#0F0E47] hover:bg-[#F4F4F9] cursor-pointer transition flex items-center justify-between group">
             <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-xs shrink-0 group-hover:bg-purple-600 group-hover:text-white transition">
+              <div class="w-9 h-9 rounded-xl bg-[#EBEBF5] text-[#0F0E47] flex items-center justify-center font-bold text-xs shrink-0 group-hover:bg-[#0F0E47] group-hover:text-white transition">
                 EA
               </div>
               <div>
                 <div class="flex items-center gap-2">
-                  <span class="text-xs font-extrabold text-slate-900">Dr. Emmanuel Addo</span>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 font-bold">ADMIN / DIRECTOR</span>
+                  <span class="text-xs font-extrabold text-[#0F0E47]">Dr. Emmanuel Addo</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#EBEBF5] text-[#0F0E47] border border-[#8686AC] font-bold">ADMIN / DIRECTOR</span>
                 </div>
-                <div class="text-[11px] text-slate-500 font-medium">Medical Director • Specialist 60/40 Remuneration & WHT</div>
-                <div class="text-[10px] text-slate-400 font-mono mt-0.5">nbh.admin • admin@narhbita.com.gh</div>
+                <div class="text-[11px] text-[#505081] font-medium">Medical Director • Specialist 60/40 Remuneration & WHT</div>
+                <div class="text-[10px] text-[#8686AC] font-mono mt-0.5">nbh.admin • admin@narhbita.com.gh</div>
               </div>
             </div>
             <div class="text-right">
-              <span class="px-2 py-1 bg-white border border-slate-200 group-hover:border-purple-300 rounded text-[11px] font-bold text-purple-700 group-hover:bg-purple-600 group-hover:text-white transition inline-flex items-center gap-1">
+              <span class="px-2 py-1 bg-white border border-[#E1E2EC] group-hover:border-[#0F0E47] rounded text-[11px] font-bold text-[#0F0E47] group-hover:bg-[#0F0E47] group-hover:text-white transition inline-flex items-center gap-1">
                 <span>Sign In</span>
                 <i data-lucide="arrow-right" class="w-3 h-3"></i>
               </span>
@@ -519,22 +561,22 @@
           </div>
 
           <!-- Card 5: Internal Auditor -->
-          <div onclick="quickSelectStaff('nbh.auditor', 'NarhBita2026!')" class="p-3 rounded-xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/50 cursor-pointer transition flex items-center justify-between group">
+          <div onclick="quickSelectStaff('nbh.auditor', 'NarhBita2026!')" class="p-3 rounded-xl border border-[#E1E2EC] hover:border-[#505081] hover:bg-[#F4F4F9] cursor-pointer transition flex items-center justify-between group">
             <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-xs shrink-0 group-hover:bg-amber-600 group-hover:text-white transition">
+              <div class="w-9 h-9 rounded-xl bg-[#EBEBF5] text-[#505081] flex items-center justify-center font-bold text-xs shrink-0 group-hover:bg-[#505081] group-hover:text-white transition">
                 MH
               </div>
               <div>
                 <div class="flex items-center gap-2">
-                  <span class="text-xs font-extrabold text-slate-900">Margaret Hamilton</span>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">INTERNAL AUDITOR</span>
+                  <span class="text-xs font-extrabold text-[#0F0E47]">Margaret Hamilton</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#EBEBF5] text-[#272757] border border-[#D5D5E8] font-bold">INTERNAL AUDITOR</span>
                 </div>
-                <div class="text-[11px] text-slate-500 font-medium">Internal Auditor • AP Invoices, 3% Withholding Tax Audit</div>
-                <div class="text-[10px] text-slate-400 font-mono mt-0.5">nbh.auditor • auditor@narhbita.com.gh</div>
+                <div class="text-[11px] text-[#505081] font-medium">Internal Auditor • AP Invoices, 3% Withholding Tax Audit</div>
+                <div class="text-[10px] text-[#8686AC] font-mono mt-0.5">nbh.auditor • auditor@narhbita.com.gh</div>
               </div>
             </div>
             <div class="text-right">
-              <span class="px-2 py-1 bg-white border border-slate-200 group-hover:border-amber-300 rounded text-[11px] font-bold text-amber-700 group-hover:bg-amber-600 group-hover:text-white transition inline-flex items-center gap-1">
+              <span class="px-2 py-1 bg-white border border-[#E1E2EC] group-hover:border-[#505081] rounded text-[11px] font-bold text-[#272757] group-hover:bg-[#505081] group-hover:text-white transition inline-flex items-center gap-1">
                 <span>Sign In</span>
                 <i data-lucide="arrow-right" class="w-3 h-3"></i>
               </span>
@@ -604,29 +646,29 @@
       <!-- Top Bar -->
       <header class="top-bar">
         <div class="flex items-center gap-3">
-          <h2 class="text-base font-bold text-slate-900 tracking-tight" id="page-title">Financial Dashboard</h2>
-          <span class="text-slate-300">|</span>
-          <span class="text-xs font-semibold px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-100 flex items-center gap-1.5">
-            <i data-lucide="building" class="w-3.5 h-3.5"></i> Narh-Bita Hospital • Tema Center
+          <h2 class="text-base font-bold text-[#0F0E47] tracking-tight" id="page-title">Financial Dashboard</h2>
+          <span class="text-[#D5D5E8]">|</span>
+          <span class="text-xs font-semibold px-2 py-0.5 rounded bg-[#EBEBF5] text-[#272757] border border-[#D5D5E8] flex items-center gap-1.5">
+            <i data-lucide="building" class="w-3.5 h-3.5 text-[#505081]"></i> Narh-Bita Hospital • Tema Center
           </span>
         </div>
 
         <div class="flex items-center gap-3">
           <!-- Active Shift Indicator -->
-          <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold">
-            <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-600"></i>
+          <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#F4F4F9] text-[#272757] border border-[#E1E2EC] text-xs font-semibold">
+            <i data-lucide="clock" class="w-3.5 h-3.5 text-[#505081]"></i>
             <span id="shift-status-pill">Till 1 Active</span>
           </div>
 
           <!-- Active Staff Pill -->
-          <div class="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200">
-            <div class="w-5 h-5 rounded-full bg-sky-600 text-white flex items-center justify-center font-bold text-[10px]" id="header-user-avatar">KM</div>
-            <div class="text-xs font-bold text-slate-800 leading-none" id="header-user-name">Kwame Mensah</div>
-            <span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-bold uppercase font-mono" id="header-user-role-badge">CASHIER</span>
+          <div class="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#F7F7FA] border border-[#E1E2EC]">
+            <div class="w-5 h-5 rounded-full bg-[#272757] text-white flex items-center justify-center font-bold text-[10px]" id="header-user-avatar">KM</div>
+            <div class="text-xs font-bold text-[#0F0E47] leading-none" id="header-user-name">Kwame Mensah</div>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#EBEBF5] text-[#272757] font-bold uppercase font-mono border border-[#D5D5E8]" id="header-user-role-badge">CASHIER</span>
           </div>
 
           <!-- Sign Out Button -->
-          <button onclick="handleLogout()" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:border-red-200 bg-white hover:bg-red-50 text-slate-600 hover:text-red-700 text-xs font-semibold flex items-center gap-1.5 transition">
+          <button onclick="handleLogout()" class="px-2.5 py-1 rounded-lg border border-[#E1E2EC] hover:border-red-200 bg-white hover:bg-red-50 text-[#505081] hover:text-red-700 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
             <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
             <span>Sign Out</span>
           </button>
@@ -637,17 +679,17 @@
       <main class="content-viewport">
 
         <!-- Role-Specific Operational Context Banner -->
-        <div id="role-context-banner" class="mb-5 p-4 bg-white border border-slate-200 rounded-xl shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div id="role-context-banner" class="mb-5 p-4 bg-white border border-[#E1E2EC] rounded-xl shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center font-bold shrink-0 shadow-sm" id="role-banner-icon-box">
+            <div class="w-10 h-10 rounded-xl bg-[#272757] text-white flex items-center justify-center font-bold shrink-0 shadow-sm" id="role-banner-icon-box">
               <i data-lucide="shield" class="w-5 h-5" id="role-banner-icon"></i>
             </div>
             <div>
               <div class="flex items-center gap-2">
-                <h3 class="text-sm font-extrabold text-slate-900" id="role-banner-title">Cash Office Operations Desk</h3>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded uppercase font-mono bg-emerald-50 text-emerald-700 border border-emerald-200" id="role-banner-tag">Till 1 Active</span>
+                <h3 class="text-sm font-extrabold text-[#0F0E47]" id="role-banner-title">Cash Office Operations Desk</h3>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded uppercase font-mono bg-[#EBEBF5] text-[#272757] border border-[#D5D5E8]" id="role-banner-tag">Till 1 Active</span>
               </div>
-              <p class="text-xs text-slate-500 mt-0.5" id="role-banner-subtitle">Patient Billing & Outpatient Point of Sale</p>
+              <p class="text-xs text-[#505081] mt-0.5" id="role-banner-subtitle">Patient Billing & Outpatient Point of Sale</p>
             </div>
           </div>
           <div class="flex items-center gap-2" id="role-banner-actions">
@@ -1547,20 +1589,20 @@
       'CASHIER': {
         title: 'Senior Cashier • Till 1',
         badge: 'TILL 1 • CASH OFFICE',
-        badgeColor: 'text-sky-800 bg-sky-50 border-sky-200',
-        pulseColor: 'bg-sky-500',
+        badgeColor: 'text-[#272757] bg-[#EBEBF5] border-[#D5D5E8]',
+        pulseColor: 'bg-[#505081]',
         version: 'TILL 1 DESK',
         shiftStatus: 'Till 1 Active • Float GH₵ 200.00',
-        headerRoleClass: 'bg-sky-100 text-sky-800 border-sky-200',
-        avatarBg: 'bg-sky-600',
+        headerRoleClass: 'bg-[#EBEBF5] text-[#272757] border-[#D5D5E8]',
+        avatarBg: 'bg-[#272757]',
         defaultView: 'pos',
         banner: {
           icon: 'receipt',
-          iconBg: 'bg-sky-600',
+          iconBg: 'bg-[#272757]',
           title: 'Cashier Till Operations Desk',
           subtitle: 'Active Outpatient Till (Desk 1) • Invoicing, Co-pay Split & MoMo Inflows',
           tag: 'TILL 1 • GHS CASH DRAWER',
-          tagClass: 'bg-sky-50 text-sky-700 border-sky-200',
+          tagClass: 'bg-[#F4F4F9] text-[#272757] border-[#E1E2EC]',
           actions: `
             <button onclick="switchView('pos')" class="btn-primary text-xs py-1.5 px-3">
               <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> New Patient Bill
@@ -1584,20 +1626,20 @@
       'FINANCE_DIRECTOR': {
         title: 'Head of Finance & Chief Accountant',
         badge: 'CHIEF ACCOUNTANT • GL SUITE',
-        badgeColor: 'text-emerald-800 bg-emerald-50 border-emerald-200',
-        pulseColor: 'bg-emerald-500',
+        badgeColor: 'text-[#0F0E47] bg-[#EBEBF5] border-[#8686AC]',
+        pulseColor: 'bg-[#0F0E47]',
         version: 'GENERAL LEDGER',
         shiftStatus: 'Fiscal Year 2026 • General Ledger Active',
-        headerRoleClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-        avatarBg: 'bg-emerald-600',
+        headerRoleClass: 'bg-[#EBEBF5] text-[#0F0E47] border-[#8686AC]',
+        avatarBg: 'bg-[#0F0E47]',
         defaultView: 'dashboard',
         banner: {
           icon: 'landmark',
-          iconBg: 'bg-emerald-600',
+          iconBg: 'bg-[#0F0E47]',
           title: 'Directorate of Financial Services & Accounts',
           subtitle: 'Hospital-wide Liquidity, Double-Entry General Ledger, Cost of Care & P&L Control',
           tag: '35 ACCOUNTS BALANCED',
-          tagClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+          tagClass: 'bg-[#F4F4F9] text-[#0F0E47] border-[#E1E2EC]',
           actions: `
             <button onclick="switchView('pnl')" class="btn-primary text-xs py-1.5 px-3">
               <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> View P&L Statement
@@ -1631,20 +1673,20 @@
       'CLAIMS_OFFICER': {
         title: 'Claims Vetting Officer',
         badge: 'HEALTH INSURANCE DESK',
-        badgeColor: 'text-indigo-800 bg-indigo-50 border-indigo-200',
-        pulseColor: 'bg-indigo-500',
+        badgeColor: 'text-[#505081] bg-[#EBEBF5] border-[#D5D5E8]',
+        pulseColor: 'bg-[#8686AC]',
         version: 'E-CLAIMS VETTING',
         shiftStatus: 'E-Claims Portal • Oct 2026 Batches',
-        headerRoleClass: 'bg-indigo-100 text-indigo-800 border-indigo-200',
-        avatarBg: 'bg-indigo-600',
+        headerRoleClass: 'bg-[#EBEBF5] text-[#505081] border-[#D5D5E8]',
+        avatarBg: 'bg-[#505081]',
         defaultView: 'claims',
         banner: {
           icon: 'file-check-2',
-          iconBg: 'bg-indigo-600',
+          iconBg: 'bg-[#505081]',
           title: 'Health Insurance & Claims Vetting Portal',
           subtitle: 'NHIS G-DRG Bundles, Private HMO Vetting (Acacia, Nationwide, Enterprise, GLICO, GPHA) & Remittance Reconciliation',
           tag: '6 APPROVED SCHEMES',
-          tagClass: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+          tagClass: 'bg-[#F4F4F9] text-[#505081] border-[#E1E2EC]',
           actions: `
             <button onclick="generateClaimBatch('NHIS')" class="btn-primary text-xs py-1.5 px-3">
               <i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i> Batch NHIS Claims
@@ -1668,20 +1710,20 @@
       'ADMIN': {
         title: 'Medical Director & Administrator',
         badge: 'EXECUTIVE DIRECTORATE',
-        badgeColor: 'text-purple-800 bg-purple-50 border-purple-200',
-        pulseColor: 'bg-purple-500',
+        badgeColor: 'text-[#0F0E47] bg-[#EBEBF5] border-[#8686AC]',
+        pulseColor: 'bg-[#505081]',
         version: 'GOVERNANCE',
         shiftStatus: 'Directorate Active • Specialist Approvals',
-        headerRoleClass: 'bg-purple-100 text-purple-800 border-purple-200',
-        avatarBg: 'bg-purple-600',
+        headerRoleClass: 'bg-[#EBEBF5] text-[#0F0E47] border-[#8686AC]',
+        avatarBg: 'bg-[#0F0E47]',
         defaultView: 'doctors',
         banner: {
           icon: 'stethoscope',
-          iconBg: 'bg-purple-600',
+          iconBg: 'bg-[#0F0E47]',
           title: 'Hospital Executive Governance & Clinical Remuneration',
           subtitle: 'Specialist Procedural 60/40 Revenue Splits, 7.5% GRA Withholding Tax & Clinical Margin Oversight',
           tag: 'EXECUTIVE CLINICAL GOVERNANCE',
-          tagClass: 'bg-purple-50 text-purple-700 border-purple-200',
+          tagClass: 'bg-[#F4F4F9] text-[#0F0E47] border-[#E1E2EC]',
           actions: `
             <button onclick="calculateDoctorPayout()" class="btn-primary text-xs py-1.5 px-3">
               <i data-lucide="calculator" class="w-3.5 h-3.5"></i> Calculate Doctor Payout
@@ -1712,20 +1754,20 @@
       'INTERNAL_AUDITOR': {
         title: 'Chief Internal Auditor',
         badge: 'AUDIT & COMPLIANCE PORTAL',
-        badgeColor: 'text-amber-800 bg-amber-50 border-amber-200',
-        pulseColor: 'bg-amber-500',
+        badgeColor: 'text-[#272757] bg-[#EBEBF5] border-[#8686AC]',
+        pulseColor: 'bg-[#8686AC]',
         version: 'RISK & AUDIT',
         shiftStatus: 'Audit Mode • Read-Only Compliance Trail',
-        headerRoleClass: 'bg-amber-100 text-amber-800 border-amber-200',
-        avatarBg: 'bg-amber-600',
+        headerRoleClass: 'bg-[#EBEBF5] text-[#272757] border-[#8686AC]',
+        avatarBg: 'bg-[#505081]',
         defaultView: 'audit',
         banner: {
           icon: 'shield-check',
-          iconBg: 'bg-amber-600',
+          iconBg: 'bg-[#505081]',
           title: 'Internal Audit & Tax Compliance Console',
           subtitle: 'Ghana Revenue Authority Withholding Tax Verification (3% Goods, 7.5% Services), Trial Balance Sanity & Vetting Cuts',
           tag: 'AUDIT INTEGRITY VERIFIED',
-          tagClass: 'bg-amber-50 text-amber-700 border-amber-200',
+          tagClass: 'bg-[#F4F4F9] text-[#272757] border-[#E1E2EC]',
           actions: `
             <button onclick="switchView('audit')" class="btn-primary text-xs py-1.5 px-3">
               <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i> Audit Summary
