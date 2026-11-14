@@ -91,14 +91,4 @@ authRouter.get('/me', async (req: Request, res: Response): Promise<void> => {
   }
 });
 
-// GET /api/auth/personas
-authRouter.get('/personas', async (_req: Request, res: Response): Promise<void> => {
-  try {
-    const users = await query<any>(
-      'SELECT id, username, fullName, role, department, email FROM User ORDER BY username ASC'
-    );
-    res.json(users);
-  } catch (error: any) {
-    res.status(500).json({ error: error.message });
-  }
-});
+

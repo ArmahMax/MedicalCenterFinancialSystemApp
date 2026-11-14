@@ -23,7 +23,13 @@ async function main() {
   for (const u of usersData) {
     await prisma.user.upsert({
       where: { username: u.username },
-      update: {},
+      update: {
+        passwordHash: defaultPassword,
+        fullName: u.fullName,
+        email: u.email,
+        role: u.role,
+        department: u.department,
+      },
       create: {
         ...u,
         passwordHash: defaultPassword,

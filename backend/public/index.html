@@ -5,16 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Narh-Bita Hospital • Financial Management System (HFMS)</title>
   <link rel="icon" type="image/png" href="/images/narh-bita-logo.png">
-  <!-- Font Pairing: Chonburi (Headers) + Domine (Body) -->
+  <!-- High-Precision Enterprise Typography: Plus Jakarta Sans (Headers & Metrics) + Inter (Body & Financial Figures) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Chonburi&family=Domine:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <!-- Tailwind CSS & Figma Emerald Odyssey (Combination 80) Configuration -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+            heading: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+            mono: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+          },
           colors: {
             emeraldodyssey: {
               darkest: '#00382B',
@@ -52,6 +57,18 @@
 
   <style>
     :root {
+      /* Institutional Solid Colors (Narh-Bita Bespoke Command Frame) */
+      --shell-solid-bg: #00281E;       /* Solid deep institutional pine-emerald for sidebar & top chrome */
+      --shell-solid-dark: #001F17;     /* Deeper inset solid tone for badges, search, footers */
+      --shell-border: #003D2E;         /* Crisp 1px solid hairline for dark chrome */
+      --shell-border-subtle: rgba(255, 255, 255, 0.08);
+      --shell-text-bright: #FFFFFF;
+      --shell-text-body: rgba(230, 247, 241, 0.82);
+      --shell-text-muted: #55B293;
+      --shell-text-accent: #72E6CA;
+      --shell-item-hover: rgba(255, 255, 255, 0.06);
+      --shell-item-active: #004D3A;
+
       /* Figma Emerald Odyssey (Combination 80) & Narh-Bita Hospital Logo Palette */
       --emerald-darkest: #00382B;  /* Deepest Forest Pine / Primary Text */
       --emerald-deep: #006850;     /* Core Rich Jewel Emerald (Figma Emerald Odyssey) */
@@ -69,7 +86,7 @@
       --primary-mid: #0D7A60;
       --primary-light: #E6F7F1;
       --primary-soft: #F0FAF5;
-      --background: #F6FBF8;
+      --background: #F4F8F6;
       --surface: #FFFFFF;
       --border: #D2ECE2;
       --border-focus: #0D7A60;
@@ -83,26 +100,38 @@
       --danger: #D73041;
       --danger-bg: #FEF2F2;
       --danger-border: #FCA5A5;
-      --font-heading: 'Chonburi', Georgia, serif;
-      --font-body: 'Domine', Georgia, serif;
+      --font-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      --font-mono: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
     }
 
-    /* Body Typography: Domine */
+    /* Body & General Interface Typography: Inter */
     *, body, input, select, textarea, button, table, th, td, span, div, p, label, a {
-      font-family: 'Domine', Georgia, serif !important;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
-    /* Header & Heading Typography: Chonburi */
+    /* Enterprise Headers & Branding Typography: Plus Jakarta Sans */
     h1, h2, h3, h4, h5, h6,
     .font-heading,
     .font-header,
     #page-title,
-    .logo-badge,
     .hospital-title,
-    #role-banner-title {
-      font-family: 'Chonburi', Georgia, serif !important;
-      font-weight: 400 !important;
-      letter-spacing: -0.015em;
+    .logo-badge,
+    #role-banner-title,
+    .brand-title {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+      letter-spacing: -0.02em;
+    }
+
+    /* Allow sub-elements within headings to retain heading font */
+    h1 *, h2 *, h3 *, h4 *, h5 *, h6 *,
+    .font-heading *,
+    .font-header *,
+    #page-title *,
+    #role-banner-title * {
+      font-family: inherit;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -116,19 +145,39 @@
       width: 100vw;
     }
 
-    .font-mono {
+    /* Clean Financial Figures, Currencies & Numbers: Inter Tabular Lining */
+    .font-mono, .tabular-nums, .font-mono * {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif !important;
+      font-variant-numeric: tabular-nums lining-nums;
       font-feature-settings: "tnum" 1, "lnum" 1;
+      letter-spacing: -0.01em;
+    }
+
+    /* Prominent Executive KPI Metrics: Plus Jakarta Sans Bold Numbers */
+    .metric-card .font-mono,
+    .metric-card #kpi-revenue,
+    .metric-card #kpi-liquidity,
+    .metric-card #kpi-receivables,
+    .metric-card #kpi-profit {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+      font-variant-numeric: tabular-nums lining-nums;
+      font-feature-settings: "tnum" 1, "lnum" 1;
+      letter-spacing: -0.025em;
     }
 
     /* Layout Shell & Login Screen */
     #login-screen {
       min-height: 100vh;
       width: 100vw;
-      background-color: var(--background);
+      background-color: #001A13;
+      background-image: 
+        radial-gradient(rgba(114, 230, 202, 0.08) 1px, transparent 1px),
+        linear-gradient(180deg, #00160F 0%, #00281E 50%, #00120B 100%);
+      background-size: 28px 28px, 100% 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: flex-start;
+      justify-content: center;
       padding: 32px 16px 48px;
       overflow-y: auto;
     }
@@ -142,77 +191,81 @@
       height: 100vh;
       width: 100vw;
       overflow: hidden;
+      background-color: var(--shell-solid-bg);
     }
 
-    /* Sidebar */
+    /* Left Pane / Sidebar */
     .sidebar {
       width: 260px;
-      background-color: var(--surface);
-      border-right: 1px solid var(--border);
+      background-color: var(--shell-solid-bg);
+      border-right: 1px solid var(--shell-border);
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
       height: 100vh;
+      user-select: none;
+      z-index: 20;
     }
 
     .sidebar-header {
-      padding: 18px 16px;
-      border-bottom: 1px solid var(--border);
+      padding: 16px 16px;
+      border-bottom: 1px solid var(--shell-border);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
+      background-color: var(--shell-solid-bg);
     }
 
     .logo-badge {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 800;
-      font-size: 16px;
-      letter-spacing: -0.3px;
-      color: var(--emerald-darkest);
-    }
-
-    .logo-icon {
-      width: 30px;
-      height: 30px;
-      background: var(--emerald-darkest);
-      color: #ffffff;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 2px 6px rgba(0, 56, 43, 0.25);
+      color: #FFFFFF;
     }
 
     .shell-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 3px 8px;
-      border-radius: 4px;
+      padding: 3.5px 8px;
+      border-radius: 6px;
       font-size: 10px;
       font-weight: 700;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.6px;
       text-transform: uppercase;
-      background: var(--primary-soft);
-      color: var(--emerald-deep);
-      border: 1px solid var(--border);
+      background: var(--shell-solid-dark);
+      color: var(--shell-text-accent);
+      border: 1px solid var(--shell-border);
     }
 
     .sidebar-menu {
       flex: 1;
-      padding: 14px 10px;
+      padding: 12px 10px;
       overflow-y: auto;
+    }
+
+    /* Sleek Dark Scrollbars */
+    .sidebar-menu::-webkit-scrollbar {
+      width: 4px;
+    }
+    .sidebar-menu::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .sidebar-menu::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 4px;
+    }
+    .sidebar-menu::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.22);
     }
 
     .menu-section-label {
       font-size: 10px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--text-muted);
-      margin: 16px 8px 6px;
+      letter-spacing: 0.8px;
+      color: var(--shell-text-muted);
+      margin: 16px 10px 6px;
     }
 
     .menu-item {
@@ -220,10 +273,10 @@
       align-items: center;
       gap: 10px;
       padding: 9px 12px;
-      color: var(--text-muted);
-      border-radius: 6px;
+      color: var(--shell-text-body);
+      border-radius: 7px;
       margin-bottom: 3px;
-      font-weight: 600;
+      font-weight: 500;
       font-size: 12.5px;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -231,33 +284,44 @@
     }
 
     .menu-item:hover {
-      background-color: var(--primary-soft);
-      color: var(--emerald-darkest);
+      background-color: var(--shell-item-hover);
+      color: #FFFFFF;
+    }
+
+    .menu-item:hover i {
+      color: var(--shell-text-accent);
     }
 
     .menu-item.active {
-      background-color: var(--primary-light);
-      color: var(--emerald-darkest);
-      font-weight: 700;
-      border-left-color: var(--emerald-deep);
+      background-color: var(--shell-item-active);
+      color: #FFFFFF;
+      font-weight: 600;
+      border-left-color: #3EBB9F;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .menu-item.active i {
+      color: var(--shell-text-accent);
     }
 
     .sidebar-footer {
-      padding: 14px 16px;
-      border-top: 1px solid var(--border);
-      background: var(--primary-soft);
+      padding: 12px 14px;
+      border-top: 1px solid var(--shell-border);
+      background: var(--shell-solid-dark);
     }
 
     /* Top Bar */
     .top-bar {
       height: 60px;
       flex-shrink: 0;
-      background-color: var(--surface);
-      border-bottom: 1px solid var(--border);
+      background-color: var(--shell-solid-bg);
+      border-bottom: 1px solid var(--shell-border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 0 24px;
+      user-select: none;
+      z-index: 10;
     }
 
     .content-viewport {
@@ -266,6 +330,7 @@
       overflow-y: auto;
       min-height: 0;
       background: var(--background);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.04);
     }
 
     /* Cards & Components */
@@ -342,282 +407,159 @@
   ====================================================================== -->
   <div id="login-screen">
     <!-- Header Hospital Branding -->
-    <div class="max-w-5xl w-full mb-6 text-center">
-      <div class="inline-flex items-center gap-4 px-5 py-3 rounded-2xl bg-white border border-[#D2ECE2] shadow-sm mb-3">
-        <img src="/images/narh-bita-logo.png" alt="Narh-Bita Hospital Crest" class="w-12 h-12 object-contain drop-shadow-sm" />
+    <div class="max-w-md w-full mb-6 text-center">
+      <div class="inline-flex items-center gap-3.5 px-5 py-3 rounded-2xl bg-[#00281E] border border-[#003D2E] shadow-xl mb-3">
+        <div class="w-12 h-12 rounded-xl bg-white p-1.5 shadow-sm shrink-0 flex items-center justify-center ring-1 ring-white/10">
+          <img src="/images/narh-bita-logo.png" alt="Narh-Bita Hospital Crest" class="w-full h-full object-contain" />
+        </div>
         <div class="text-left">
-          <div class="text-xl font-heading tracking-tight text-[#00382B] leading-none">NARH-BITA HOSPITAL</div>
-          <div class="text-[11px] text-[#006850] font-bold tracking-wider mt-1 uppercase flex items-center gap-2">
-            <span>Financial Management System • Tema Center</span>
+          <div class="text-xl font-bold font-heading tracking-tight text-white leading-none">NARH-BITA HOSPITAL</div>
+          <div class="text-[11px] text-[#72E6CA] font-bold tracking-wider mt-1 uppercase flex items-center gap-2">
+            <span>Financial Management System</span>
             <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#D73041]"></span>
-            <span class="text-[10px] text-[#287560] font-semibold italic">Service to Humanity</span>
+            <span class="text-[10px] text-[#A1E2CE] font-semibold">Tema</span>
           </div>
         </div>
       </div>
-      <p class="text-xs text-[#0D7A60] max-w-xl mx-auto font-medium">
-        Hospital Finance, Cashier Till POS, NHIS/PMHIS Claims Vetting, Pharmacy COGS, Specialist Remuneration & General Ledger.
+      <p class="text-xs text-[#A1E2CE] max-w-sm mx-auto font-medium">
+        Hospital Finance, Cashier Till POS, NHIS/PMHIS Claims Vetting, Pharmacy COGS & General Ledger
       </p>
     </div>
 
-    <!-- Login Container: 2-Column Responsive Layout -->
-    <div class="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      
-      <!-- Left Column: Staff Sign In Form (5 cols) -->
-      <div class="lg:col-span-5 bg-white border border-[#D2ECE2] rounded-2xl p-6 sm:p-7 shadow-sm">
-        <div class="flex items-center justify-between pb-4 border-b border-[#D2ECE2] mb-5">
-          <div>
-            <h1 class="text-base font-extrabold text-[#00382B]">Staff Portal Sign In</h1>
-            <p class="text-xs text-[#0D7A60] mt-0.5">Enter your hospital staff credentials</p>
-          </div>
-          <div class="w-9 h-9 rounded-xl bg-[#E6F7F1] text-[#006850] flex items-center justify-center border border-[#BCE5D6]">
-            <i data-lucide="lock" class="w-4 h-4"></i>
-          </div>
+    <!-- Login Container: Centered Single Card -->
+    <div class="max-w-md w-full bg-white border border-[#D2ECE2] rounded-2xl p-7 sm:p-8 shadow-xl">
+      <div class="flex items-center justify-between pb-4 border-b border-[#D2ECE2] mb-5">
+        <div>
+          <h1 class="text-base font-extrabold text-[#00382B]">Staff Portal Sign In</h1>
+          <p class="text-xs text-[#0D7A60] mt-0.5">Enter your hospital staff credentials</p>
         </div>
-
-        <!-- Error Alert Container -->
-        <div id="login-error-alert" class="hidden mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 flex items-start gap-2.5">
-          <i data-lucide="alert-circle" class="w-4 h-4 text-red-600 shrink-0 mt-0.5"></i>
-          <div id="login-error-message">Invalid username or password. Please verify credentials.</div>
-        </div>
-
-        <!-- Form -->
-        <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
-          <div>
-            <label class="block text-xs font-bold text-[#006850] uppercase tracking-wider mb-1.5" for="login-username">Staff Username or Email</label>
-            <div class="relative">
-              <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#55B293]">
-                <i data-lucide="user" class="w-4 h-4"></i>
-              </span>
-              <input 
-                id="login-username" 
-                type="text" 
-                required 
-                placeholder="e.g. nbh.cashier or cashier@narhbita.com.gh"
-                class="w-full pl-9 pr-3 py-2 text-xs border border-[#D2ECE2] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D7A60] focus:border-[#0D7A60] bg-[#F6FBF8] hover:bg-white text-[#00382B] font-medium transition"
-              />
-            </div>
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <label class="block text-xs font-bold text-[#006850] uppercase tracking-wider" for="login-password">Password</label>
-              <button type="button" onclick="togglePasswordVisibility()" class="text-[11px] text-[#0D7A60] hover:text-[#00382B] font-semibold flex items-center gap-1">
-                <span id="pw-toggle-text">Show</span>
-              </button>
-            </div>
-            <div class="relative">
-              <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#55B293]">
-                <i data-lucide="key-round" class="w-4 h-4"></i>
-              </span>
-              <input 
-                id="login-password" 
-                type="password" 
-                required 
-                placeholder="••••••••••••"
-                class="w-full pl-9 pr-3 py-2 text-xs border border-[#D2ECE2] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D7A60] focus:border-[#0D7A60] bg-[#F6FBF8] hover:bg-white text-[#00382B] font-mono transition"
-              />
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between text-xs pt-1">
-            <label class="flex items-center gap-2 cursor-pointer select-none text-[#006850]">
-              <input type="checkbox" id="login-remember" checked class="rounded border-[#BCE5D6] text-[#006850] focus:ring-[#0D7A60]">
-              <span>Remember shift session</span>
-            </label>
-            <span class="text-[11px] text-[#55B293] font-mono">JWT 12h valid</span>
-          </div>
-
-          <button 
-            type="submit" 
-            id="login-submit-btn" 
-            class="btn-primary w-full justify-center py-2.5 text-xs font-bold shadow-md hover:shadow transition mt-2"
-          >
-            <i data-lucide="log-in" class="w-4 h-4"></i>
-            <span>Sign In to Finance Portal</span>
-          </button>
-        </form>
-
-        <div class="mt-5 pt-4 border-t border-[#D2ECE2] text-[11px] text-[#55B293] space-y-1">
-          <div class="flex items-center gap-1.5 text-[#0D7A60] font-semibold">
-            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i>
-            <span>Protected by Narh-Bita Security Protocol</span>
-          </div>
-          <p>Financial ledger actions are cryptographically signed and audited under Republic of Ghana Act 843.</p>
+        <div class="w-9 h-9 rounded-xl bg-[#E6F7F1] text-[#006850] flex items-center justify-center border border-[#BCE5D6]">
+          <i data-lucide="lock" class="w-4 h-4"></i>
         </div>
       </div>
 
-      <!-- Right Column: Staff Credentials & Quick-Select (7 cols) -->
-      <div class="lg:col-span-7 bg-white border border-[#D2ECE2] rounded-2xl p-6 sm:p-7 shadow-sm space-y-4">
-        <div class="flex items-center justify-between pb-3 border-b border-[#D2ECE2]">
-          <div>
-            <h2 class="text-base font-extrabold text-[#00382B]">Authorized Staff Credentials</h2>
-            <p class="text-xs text-[#0D7A60]">Click any staff account below to auto-fill & log in immediately</p>
+      <!-- Error Alert Container -->
+      <div id="login-error-alert" class="hidden mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 flex items-start gap-2.5">
+        <i data-lucide="alert-circle" class="w-4 h-4 text-red-600 shrink-0 mt-0.5"></i>
+        <div id="login-error-message">Invalid username or password. Please verify credentials.</div>
+      </div>
+
+      <!-- Form -->
+      <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-[#006850] uppercase tracking-wider mb-1.5" for="login-username">Staff Username or Email</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#55B293]">
+              <i data-lucide="user" class="w-4 h-4"></i>
+            </span>
+            <input 
+              id="login-username" 
+              type="text" 
+              required 
+              autocomplete="username"
+              placeholder="e.g. nbh.cashier or cashier@narhbita.com.gh"
+              class="w-full pl-9 pr-3 py-2.5 text-xs border border-[#D2ECE2] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D7A60] focus:border-[#0D7A60] bg-[#F6FBF8] hover:bg-white text-[#00382B] font-medium transition"
+            />
           </div>
-          <span class="px-2.5 py-1 rounded-full bg-[#E6F7F1] text-[#00382B] border border-[#BCE5D6] text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#0D7A60] animate-pulse"></span> 5 Active Roles
-          </span>
         </div>
 
-        <!-- Universal Password Callout Banner -->
-        <div class="p-3 bg-[#F0FAF5] border border-[#D2ECE2] rounded-xl flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <div class="w-7 h-7 rounded-lg bg-[#00382B] text-white flex items-center justify-center font-mono font-bold text-xs">
-              <i data-lucide="key" class="w-3.5 h-3.5"></i>
-            </div>
-            <div>
-              <div class="text-[11px] text-[#00382B] font-bold uppercase tracking-wider">Universal Staff Password:</div>
-              <div class="text-xs font-mono font-bold text-[#006850]">NarhBita2026!</div>
-            </div>
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-xs font-bold text-[#006850] uppercase tracking-wider" for="login-password">Password</label>
+            <button type="button" onclick="togglePasswordVisibility()" class="text-[11px] text-[#0D7A60] hover:text-[#00382B] font-semibold flex items-center gap-1 cursor-pointer">
+              <i data-lucide="eye" id="pw-toggle-icon" class="w-3.5 h-3.5"></i>
+              <span id="pw-toggle-text">Show</span>
+            </button>
           </div>
-          <button 
-            type="button" 
-            onclick="copyUniversalPassword()" 
-            id="btn-copy-pw"
-            class="px-2.5 py-1 bg-white hover:bg-[#E6F7F1] border border-[#BCE5D6] rounded-lg text-[11px] font-bold text-[#006850] transition flex items-center gap-1 cursor-pointer"
-          >
-            <i data-lucide="copy" class="w-3 h-3"></i>
-            <span id="copy-pw-label">Copy Password</span>
-          </button>
-        </div>
-
-        <!-- Staff Account Cards Grid -->
-        <div class="space-y-2.5" id="staff-credential-cards">
-          <!-- Card 1: Senior Cashier -->
-          <div onclick="quickSelectStaff('nbh.cashier', 'NarhBita2026!')" class="p-3 rounded-xl border border-[#D2ECE2] hover:border-[#0D7A60] hover:bg-[#F0FAF5] cursor-pointer transition flex items-center justify-between group">
-            <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-xl bg-[#E6F7F1] text-[#006850] flex items-center justify-center font-bold text-xs shrink-0 group-hover:bg-[#006850] group-hover:text-white transition">
-                KM
-              </div>
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-extrabold text-[#00382B]">Kwame Mensah</span>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#E6F7F1] text-[#006850] border border-[#BCE5D6] font-bold">CASHIER</span>
-                </div>
-                <div class="text-[11px] text-[#0D7A60] font-medium">Senior Cashier • OPD & Pharmacy Cash Office</div>
-                <div class="text-[10px] text-[#55B293] font-mono mt-0.5">nbh.cashier • cashier@narhbita.com.gh</div>
-              </div>
-            </div>
-            <div class="text-right">
-              <span class="px-2 py-1 bg-white border border-[#D2ECE2] group-hover:border-[#0D7A60] rounded text-[11px] font-bold text-[#006850] group-hover:bg-[#006850] group-hover:text-white transition inline-flex items-center gap-1">
-                <span>Sign In</span>
-                <i data-lucide="arrow-right" class="w-3 h-3"></i>
-              </span>
-            </div>
-          </div>
-
-          <!-- Card 2: Head of Finance -->
-          <div onclick="quickSelectStaff('nbh.finance', 'NarhBita2026!')" class="p-3 rounded-xl border border-[#D2ECE2] hover:border-[#00382B] hover:bg-[#F0FAF5] cursor-pointer transition flex items-center justify-between group">
-            <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-xl bg-[#E6F7F1] text-[#00382B] flex items-center justify-center font-bold text-xs shrink-0 group-hover:bg-[#00382B] group-hover:text-white transition">
-                VM
-              </div>
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-extrabold text-[#00382B]">Victoria Mensah</span>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#E6F7F1] text-[#00382B] border border-[#55B293] font-bold">FINANCE DIRECTOR</span>
-                </div>
-                <div class="text-[11px] text-[#0D7A60] font-medium">Head of Finance • General Ledger & P&L Control</div>
-                <div class="text-[10px] text-[#55B293] font-mono mt-0.5">nbh.finance • finance@narhbita.com.gh</div>
-              </div>
-            </div>
-            <div class="text-right">
-              <span class="px-2 py-1 bg-white border border-[#D2ECE2] group-hover:border-[#00382B] rounded text-[11px] font-bold text-[#00382B] group-hover:bg-[#00382B] group-hover:text-white transition inline-flex items-center gap-1">
-                <span>Sign In</span>
-                <i data-lucide="arrow-right" class="w-3 h-3"></i>
-              </span>
-            </div>
-          </div>
-
-          <!-- Card 3: Claims Vetting Officer -->
-          <div onclick="quickSelectStaff('nbh.claims', 'NarhBita2026!')" class="p-3 rounded-xl border border-[#D2ECE2] hover:border-[#0D7A60] hover:bg-[#F0FAF5] cursor-pointer transition flex items-center justify-between group">
-            <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-xl bg-[#E6F7F1] text-[#0D7A60] flex items-center justify-center font-bold text-xs shrink-0 group-hover:bg-[#0D7A60] group-hover:text-white transition">
-                AB
-              </div>
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-extrabold text-[#00382B]">Akosua Boadi</span>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#E6F7F1] text-[#0D7A60] border border-[#BCE5D6] font-bold">CLAIMS OFFICER</span>
-                </div>
-                <div class="text-[11px] text-[#0D7A60] font-medium">Claims Vetting Officer • NHIS & Private Insurance Batches</div>
-                <div class="text-[10px] text-[#55B293] font-mono mt-0.5">nbh.claims • claims@narhbita.com.gh</div>
-              </div>
-            </div>
-            <div class="text-right">
-              <span class="px-2 py-1 bg-white border border-[#D2ECE2] group-hover:border-[#0D7A60] rounded text-[11px] font-bold text-[#0D7A60] group-hover:bg-[#0D7A60] group-hover:text-white transition inline-flex items-center gap-1">
-                <span>Sign In</span>
-                <i data-lucide="arrow-right" class="w-3 h-3"></i>
-              </span>
-            </div>
-          </div>
-
-          <!-- Card 4: Medical Director -->
-          <div onclick="quickSelectStaff('nbh.admin', 'NarhBita2026!')" class="p-3 rounded-xl border border-[#D2ECE2] hover:border-[#00382B] hover:bg-[#F0FAF5] cursor-pointer transition flex items-center justify-between group">
-            <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-xl bg-[#E6F7F1] text-[#00382B] flex items-center justify-center font-bold text-xs shrink-0 group-hover:bg-[#00382B] group-hover:text-white transition">
-                EA
-              </div>
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-extrabold text-[#00382B]">Dr. Emmanuel Addo</span>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#E6F7F1] text-[#00382B] border border-[#55B293] font-bold">ADMIN / DIRECTOR</span>
-                </div>
-                <div class="text-[11px] text-[#0D7A60] font-medium">Medical Director • Specialist 60/40 Remuneration & WHT</div>
-                <div class="text-[10px] text-[#55B293] font-mono mt-0.5">nbh.admin • admin@narhbita.com.gh</div>
-              </div>
-            </div>
-            <div class="text-right">
-              <span class="px-2 py-1 bg-white border border-[#D2ECE2] group-hover:border-[#00382B] rounded text-[11px] font-bold text-[#00382B] group-hover:bg-[#00382B] group-hover:text-white transition inline-flex items-center gap-1">
-                <span>Sign In</span>
-                <i data-lucide="arrow-right" class="w-3 h-3"></i>
-              </span>
-            </div>
-          </div>
-
-          <!-- Card 5: Internal Auditor -->
-          <div onclick="quickSelectStaff('nbh.auditor', 'NarhBita2026!')" class="p-3 rounded-xl border border-[#D2ECE2] hover:border-[#0D7A60] hover:bg-[#F0FAF5] cursor-pointer transition flex items-center justify-between group">
-            <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-xl bg-[#E6F7F1] text-[#0D7A60] flex items-center justify-center font-bold text-xs shrink-0 group-hover:bg-[#0D7A60] group-hover:text-white transition">
-                MH
-              </div>
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-extrabold text-[#00382B]">Margaret Hamilton</span>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#E6F7F1] text-[#006850] border border-[#BCE5D6] font-bold">INTERNAL AUDITOR</span>
-                </div>
-                <div class="text-[11px] text-[#0D7A60] font-medium">Internal Auditor • AP Invoices, 3% Withholding Tax Audit</div>
-                <div class="text-[10px] text-[#55B293] font-mono mt-0.5">nbh.auditor • auditor@narhbita.com.gh</div>
-              </div>
-            </div>
-            <div class="text-right">
-              <span class="px-2 py-1 bg-white border border-[#D2ECE2] group-hover:border-[#0D7A60] rounded text-[11px] font-bold text-[#006850] group-hover:bg-[#0D7A60] group-hover:text-white transition inline-flex items-center gap-1">
-                <span>Sign In</span>
-                <i data-lucide="arrow-right" class="w-3 h-3"></i>
-              </span>
-            </div>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#55B293]">
+              <i data-lucide="key-round" class="w-4 h-4"></i>
+            </span>
+            <input 
+              id="login-password" 
+              type="password" 
+              required 
+              autocomplete="current-password"
+              placeholder="••••••••••••"
+              class="w-full pl-9 pr-3 py-2.5 text-xs border border-[#D2ECE2] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D7A60] focus:border-[#0D7A60] bg-[#F6FBF8] hover:bg-white text-[#00382B] transition"
+            />
           </div>
         </div>
+
+        <div class="flex items-center justify-between text-xs pt-1">
+          <label class="flex items-center gap-2 cursor-pointer select-none text-[#006850]">
+            <input type="checkbox" id="login-remember" checked class="rounded border-[#BCE5D6] text-[#006850] focus:ring-[#0D7A60]">
+            <span>Remember shift session</span>
+          </label>
+          <span class="text-[11px] text-[#55B293] font-medium">JWT 12h valid</span>
+        </div>
+
+        <button 
+          type="submit" 
+          id="login-submit-btn" 
+          class="btn-primary w-full justify-center py-2.5 text-xs font-bold shadow-md hover:shadow transition mt-2 cursor-pointer"
+        >
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span>Sign In to Finance Portal</span>
+        </button>
+
+        <!-- Quick Demo Persona Switcher -->
+        <div class="pt-3 pb-1 border-t border-[#D2ECE2]">
+          <div class="text-[10px] uppercase font-bold text-[#55B293] tracking-wider mb-2 text-center">Quick Switch Staff Persona</div>
+          <div class="grid grid-cols-5 gap-1.5 text-center">
+            <button type="button" onclick="quickFillLogin('cashier')" class="p-1 rounded border border-[#D2ECE2] hover:border-[#006850] hover:bg-[#F0FAF5] transition">
+              <div class="font-bold text-[10px] text-[#00382B]">Cashier</div>
+              <div class="text-[9px] text-[#55B293]">Till 1</div>
+            </button>
+            <button type="button" onclick="quickFillLogin('finance')" class="p-1 rounded border border-[#D2ECE2] hover:border-[#006850] hover:bg-[#F0FAF5] transition">
+              <div class="font-bold text-[10px] text-[#00382B]">Finance</div>
+              <div class="text-[9px] text-[#55B293]">Director</div>
+            </button>
+            <button type="button" onclick="quickFillLogin('claims')" class="p-1 rounded border border-[#D2ECE2] hover:border-[#006850] hover:bg-[#F0FAF5] transition">
+              <div class="font-bold text-[10px] text-[#00382B]">Claims</div>
+              <div class="text-[9px] text-[#55B293]">NHIS</div>
+            </button>
+            <button type="button" onclick="quickFillLogin('admin')" class="p-1 rounded border border-[#D2ECE2] hover:border-[#006850] hover:bg-[#F0FAF5] transition">
+              <div class="font-bold text-[10px] text-[#00382B]">Director</div>
+              <div class="text-[9px] text-[#55B293]">Medical</div>
+            </button>
+            <button type="button" onclick="quickFillLogin('auditor')" class="p-1 rounded border border-[#D2ECE2] hover:border-[#006850] hover:bg-[#F0FAF5] transition">
+              <div class="font-bold text-[10px] text-[#00382B]">Auditor</div>
+              <div class="text-[9px] text-[#55B293]">Internal</div>
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <div class="mt-4 pt-3 border-t border-[#D2ECE2] text-[11px] text-[#55B293] space-y-1">
+        <div class="flex items-center gap-1.5 text-[#0D7A60] font-semibold">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i>
+          <span>Protected by Narh-Bita Security Protocol</span>
+        </div>
+        <p>Financial ledger actions are cryptographically signed and audited under Republic of Ghana Act 843.</p>
       </div>
     </div>
 
     <!-- Footer Note -->
-    <div class="mt-8 text-center text-[11px] text-slate-400">
+    <div class="mt-8 text-center text-[11px] text-[#55B293]">
       Narh-Bita Hospital Financial Management System • Hosted on Port 3050 • Built with MariaDB, Express & Tailwind CSS
     </div>
   </div>
 
   <div id="app-container" class="app-container hidden">
     <!-- =====================================================================
-         SIDEBAR NAVIGATION
+         SIDEBAR NAVIGATION (SOLID COMMAND PANE)
     ====================================================================== -->
     <aside class="sidebar">
       <!-- Header -->
       <div class="sidebar-header">
         <div class="logo-badge">
-          <img src="/images/narh-bita-logo.png" alt="Narh-Bita Hospital Logo" class="w-9 h-9 object-contain drop-shadow-xs shrink-0" />
+          <div class="w-9 h-9 rounded-lg bg-white p-1 shadow-sm shrink-0 flex items-center justify-center ring-1 ring-white/10">
+            <img src="/images/narh-bita-logo.png" alt="Narh-Bita Hospital Logo" class="w-full h-full object-contain" />
+          </div>
           <div>
-            <div class="text-[15px] font-heading text-[#00382B] tracking-tight leading-none">NARH-BITA</div>
-            <div class="text-[10px] text-[#006850] font-bold tracking-wider mt-0.5">FINANCE SYSTEM</div>
+            <div class="text-[15px] font-bold font-heading text-white tracking-tight leading-none">NARH-BITA</div>
+            <div class="text-[10px] text-[#72E6CA] font-bold tracking-wider mt-1 uppercase">FINANCE SYSTEM</div>
           </div>
         </div>
         <div class="flex items-center justify-between">
@@ -625,7 +567,7 @@
             <span class="w-1.5 h-1.5 rounded-full bg-[#3EBB9F] animate-pulse"></span>
             FINANCIAL SUITE
           </span>
-          <span class="text-[10px] text-[#55B293] font-mono" id="sidebar-version-badge">v1.2 • GHS</span>
+          <span class="text-[10px] text-[#55B293] font-semibold tabular-nums" id="sidebar-version-badge">v1.2 • GHS</span>
         </div>
       </div>
 
@@ -638,13 +580,13 @@
       <div class="sidebar-footer">
         <div class="flex items-center justify-between gap-2.5">
           <div class="flex items-center gap-2.5 overflow-hidden min-w-0">
-            <div class="w-8 h-8 rounded-full bg-[#006850] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs" id="user-avatar">KM</div>
+            <div class="w-8 h-8 rounded-full bg-[#005A44] text-white flex items-center justify-center font-bold text-xs shrink-0 ring-1 ring-white/10 shadow-xs" id="user-avatar">KM</div>
             <div class="overflow-hidden min-w-0">
-              <div class="user-name text-xs font-bold text-[#00382B] truncate" id="user-display-name">Kwame Mensah</div>
-              <div class="user-role text-[10px] text-[#0D7A60] font-semibold truncate" id="user-display-role">Senior Cashier • Till 1</div>
+              <div class="user-name text-xs font-bold text-white truncate" id="user-display-name">Kwame Mensah</div>
+              <div class="user-role text-[10px] text-[#72E6CA] font-medium truncate" id="user-display-role">Senior Cashier • Till 1</div>
             </div>
           </div>
-          <button onclick="handleLogout()" title="Sign Out of HFMS" class="p-1.5 text-[#0D7A60] hover:text-red-600 hover:bg-red-50 rounded-lg border border-transparent hover:border-red-100 transition flex items-center justify-center cursor-pointer shrink-0">
+          <button onclick="handleLogout()" title="Sign Out of HFMS" class="p-1.5 text-white/60 hover:text-white hover:bg-red-500/20 hover:border-red-500/30 rounded-lg border border-transparent transition flex items-center justify-center cursor-pointer shrink-0">
             <i data-lucide="log-out" class="w-4 h-4"></i>
           </button>
         </div>
@@ -652,24 +594,29 @@
     </aside>
 
     <!-- =====================================================================
-         MAIN CONTENT AREA
+         MAIN CONTENT AREA (SOLID COMMAND TOP BAR + CONTENT VIEWPORT)
     ====================================================================== -->
     <div class="flex-1 flex flex-col h-screen overflow-hidden">
       <!-- Top Bar -->
       <header class="top-bar">
         <div class="flex items-center gap-3">
-          <img src="/images/narh-bita-logo.png" alt="Narh-Bita Logo" class="w-6 h-6 object-contain shrink-0" />
-          <h2 class="text-base font-bold text-[#00382B] tracking-tight" id="page-title">Financial Dashboard</h2>
-          <span class="text-[#BCE5D6]">|</span>
-          <span class="text-xs font-semibold px-2 py-0.5 rounded bg-[#E6F7F1] text-[#006850] border border-[#BCE5D6] flex items-center gap-1.5">
-            <i data-lucide="building" class="w-3.5 h-3.5 text-[#0D7A60]"></i> Narh-Bita Hospital • Tema Center
+          <h2 class="text-sm md:text-base font-bold text-white tracking-tight" id="page-title">Financial Dashboard</h2>
+          <span class="text-white/20">|</span>
+          <span class="text-xs font-medium px-2.5 py-1 rounded-md bg-[#001F17] text-[#A1E2CE] border border-[#003D2E] flex items-center gap-1.5 shadow-xs">
+            <i data-lucide="building-2" class="w-3.5 h-3.5 text-[#3EBB9F]"></i> Narh-Bita Hospital • Tema Center
           </span>
         </div>
 
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2.5">
+          <!-- Live GMT Clock -->
+          <div class="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#001F17] text-[#A1E2CE] border border-[#003D2E] text-xs font-semibold tabular-nums shadow-xs">
+            <i data-lucide="clock" class="w-3.5 h-3.5 text-[#3EBB9F]"></i>
+            <span id="top-bar-clock">--:--:-- GMT</span>
+          </div>
+
           <!-- Active Shift Indicator -->
-          <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#F0FAF5] text-[#006850] border border-[#D2ECE2] text-xs font-semibold">
-            <i data-lucide="clock" class="w-3.5 h-3.5 text-[#0D7A60]"></i>
+          <div class="flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#001F17] text-[#72E6CA] border border-[#003D2E] text-xs font-semibold shadow-xs">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#3EBB9F] animate-pulse"></span>
             <span id="shift-status-pill">Till 1 Active</span>
           </div>
         </div>
@@ -679,7 +626,7 @@
       <main class="content-viewport">
 
         <!-- Role-Specific Operational Context Banner -->
-        <div id="role-context-banner" class="mb-5 p-4 bg-white border border-[#D2ECE2] rounded-xl shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div id="role-context-banner" class="mb-5 p-4 bg-white border border-[#D2ECE2] border-l-4 border-l-[#006850] rounded-xl shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-[#006850] text-white flex items-center justify-center font-bold shrink-0 shadow-sm" id="role-banner-icon-box">
               <i data-lucide="shield" class="w-5 h-5" id="role-banner-icon"></i>
@@ -687,7 +634,7 @@
             <div>
               <div class="flex items-center gap-2">
                 <h3 class="text-sm font-extrabold text-[#00382B]" id="role-banner-title">Cash Office Operations Desk</h3>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded uppercase font-mono bg-[#E6F7F1] text-[#006850] border border-[#BCE5D6]" id="role-banner-tag">Till 1 Active</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded uppercase tabular-nums bg-[#E6F7F1] text-[#006850] border border-[#BCE5D6]" id="role-banner-tag">Till 1 Active</span>
               </div>
               <p class="text-xs text-[#0D7A60] mt-0.5" id="role-banner-subtitle">Patient Billing & Outpatient Point of Sale</p>
             </div>
@@ -1591,12 +1538,12 @@
       'CASHIER': {
         title: 'Senior Cashier • Till 1',
         badge: 'TILL 1 • CASH OFFICE',
-        badgeColor: 'text-[#006850] bg-[#E6F7F1] border-[#BCE5D6]',
-        pulseColor: 'bg-[#0D7A60]',
+        badgeColor: 'text-[#72E6CA] bg-[#001F17] border-[#003D2E]',
+        pulseColor: 'bg-[#3EBB9F]',
         version: 'TILL 1 DESK',
         shiftStatus: 'Till 1 Active • Float GH₵ 200.00',
-        headerRoleClass: 'bg-[#E6F7F1] text-[#006850] border-[#BCE5D6]',
-        avatarBg: 'bg-[#006850]',
+        headerRoleClass: 'bg-[#001F17] text-[#72E6CA] border-[#003D2E]',
+        avatarBg: 'bg-[#005A44]',
         defaultView: 'pos',
         banner: {
           icon: 'receipt',
@@ -1628,12 +1575,12 @@
       'FINANCE_DIRECTOR': {
         title: 'Head of Finance & Chief Accountant',
         badge: 'CHIEF ACCOUNTANT • GL SUITE',
-        badgeColor: 'text-[#00382B] bg-[#E6F7F1] border-[#55B293]',
-        pulseColor: 'bg-[#00382B]',
+        badgeColor: 'text-[#72E6CA] bg-[#001F17] border-[#003D2E]',
+        pulseColor: 'bg-[#3EBB9F]',
         version: 'GENERAL LEDGER',
         shiftStatus: 'Fiscal Year 2026 • General Ledger Active',
-        headerRoleClass: 'bg-[#E6F7F1] text-[#00382B] border-[#55B293]',
-        avatarBg: 'bg-[#00382B]',
+        headerRoleClass: 'bg-[#001F17] text-[#72E6CA] border-[#003D2E]',
+        avatarBg: 'bg-[#005A44]',
         defaultView: 'dashboard',
         banner: {
           icon: 'landmark',
@@ -1675,12 +1622,12 @@
       'CLAIMS_OFFICER': {
         title: 'Claims Vetting Officer',
         badge: 'HEALTH INSURANCE DESK',
-        badgeColor: 'text-[#0D7A60] bg-[#E6F7F1] border-[#BCE5D6]',
-        pulseColor: 'bg-[#55B293]',
+        badgeColor: 'text-[#72E6CA] bg-[#001F17] border-[#003D2E]',
+        pulseColor: 'bg-[#3EBB9F]',
         version: 'E-CLAIMS VETTING',
         shiftStatus: 'E-Claims Portal • Oct 2026 Batches',
-        headerRoleClass: 'bg-[#E6F7F1] text-[#0D7A60] border-[#BCE5D6]',
-        avatarBg: 'bg-[#0D7A60]',
+        headerRoleClass: 'bg-[#001F17] text-[#72E6CA] border-[#003D2E]',
+        avatarBg: 'bg-[#005A44]',
         defaultView: 'claims',
         banner: {
           icon: 'file-check-2',
@@ -1712,12 +1659,12 @@
       'ADMIN': {
         title: 'Medical Director & Administrator',
         badge: 'EXECUTIVE DIRECTORATE',
-        badgeColor: 'text-[#00382B] bg-[#E6F7F1] border-[#55B293]',
-        pulseColor: 'bg-[#0D7A60]',
+        badgeColor: 'text-[#72E6CA] bg-[#001F17] border-[#003D2E]',
+        pulseColor: 'bg-[#3EBB9F]',
         version: 'GOVERNANCE',
         shiftStatus: 'Directorate Active • Specialist Approvals',
-        headerRoleClass: 'bg-[#E6F7F1] text-[#00382B] border-[#55B293]',
-        avatarBg: 'bg-[#00382B]',
+        headerRoleClass: 'bg-[#001F17] text-[#72E6CA] border-[#003D2E]',
+        avatarBg: 'bg-[#005A44]',
         defaultView: 'doctors',
         banner: {
           icon: 'stethoscope',
@@ -1756,12 +1703,12 @@
       'INTERNAL_AUDITOR': {
         title: 'Chief Internal Auditor',
         badge: 'AUDIT & COMPLIANCE PORTAL',
-        badgeColor: 'text-[#006850] bg-[#E6F7F1] border-[#55B293]',
-        pulseColor: 'bg-[#55B293]',
+        badgeColor: 'text-[#72E6CA] bg-[#001F17] border-[#003D2E]',
+        pulseColor: 'bg-[#3EBB9F]',
         version: 'RISK & AUDIT',
         shiftStatus: 'Audit Mode • Read-Only Compliance Trail',
-        headerRoleClass: 'bg-[#E6F7F1] text-[#006850] border-[#55B293]',
-        avatarBg: 'bg-[#0D7A60]',
+        headerRoleClass: 'bg-[#001F17] text-[#72E6CA] border-[#003D2E]',
+        avatarBg: 'bg-[#005A44]',
         defaultView: 'audit',
         banner: {
           icon: 'shield-check',
@@ -1849,7 +1796,7 @@
       if (userDisplayRole) userDisplayRole.innerText = config.title;
       if (userAvatar) {
         userAvatar.innerText = initials;
-        userAvatar.className = `w-8 h-8 rounded-full ${config.avatarBg} text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs`;
+        userAvatar.className = `w-8 h-8 rounded-full ${config.avatarBg} text-white flex items-center justify-center font-bold text-xs shrink-0 ring-1 ring-white/10 shadow-xs`;
       }
 
       // 2. Sidebar Header Badges
@@ -1883,7 +1830,7 @@
       if (bannerSubtitle) bannerSubtitle.innerText = config.banner.subtitle;
       if (bannerTag) {
         bannerTag.innerText = config.banner.tag;
-        bannerTag.className = `text-[10px] font-bold px-2 py-0.5 rounded uppercase font-mono ${config.banner.tagClass}`;
+        bannerTag.className = `text-[10px] font-bold px-2 py-0.5 rounded uppercase tabular-nums ${config.banner.tagClass}`;
       }
       if (bannerActions) {
         bannerActions.innerHTML = config.banner.actions;
@@ -1971,18 +1918,6 @@
       }
     }
 
-    function quickSelectStaff(username, password) {
-      const usernameInput = document.getElementById('login-username');
-      const passwordInput = document.getElementById('login-password');
-      const errorAlert = document.getElementById('login-error-alert');
-
-      if (usernameInput) usernameInput.value = username;
-      if (passwordInput) passwordInput.value = password;
-      if (errorAlert) errorAlert.classList.add('hidden');
-
-      handleLoginSubmit(null);
-    }
-
     function handleLogout() {
       localStorage.removeItem('nbh_token');
       localStorage.removeItem('nbh_user');
@@ -2005,29 +1940,51 @@
     function togglePasswordVisibility() {
       const pwInput = document.getElementById('login-password');
       const toggleText = document.getElementById('pw-toggle-text');
-      if (!pwInput || !toggleText) return;
+      const toggleIcon = document.getElementById('pw-toggle-icon');
+      if (!pwInput) return;
 
       if (pwInput.type === 'password') {
         pwInput.type = 'text';
-        toggleText.innerText = 'Hide';
+        if (toggleText) toggleText.innerText = 'Hide';
+        if (toggleIcon) toggleIcon.setAttribute('data-lucide', 'eye-off');
       } else {
         pwInput.type = 'password';
-        toggleText.innerText = 'Show';
+        if (toggleText) toggleText.innerText = 'Show';
+        if (toggleIcon) toggleIcon.setAttribute('data-lucide', 'eye');
       }
+      lucide.createIcons();
     }
 
-    function copyUniversalPassword() {
-      navigator.clipboard.writeText('NarhBita2026!').then(() => {
-        const label = document.getElementById('copy-pw-label');
-        if (label) {
-          label.innerText = 'Copied!';
-          setTimeout(() => { label.innerText = 'Copy Password'; }, 2000);
-        }
-      });
+    function updateGMTClock() {
+      const clockEl = document.getElementById('top-bar-clock');
+      if (!clockEl) return;
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('en-GB', { timeZone: 'UTC', hour12: false });
+      const dateStr = now.toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'short', day: '2-digit', month: 'short' });
+      clockEl.innerText = `${dateStr} • ${timeStr} GMT`;
+    }
+
+    function quickFillLogin(roleKey) {
+      const creds = {
+        cashier: { u: 'nbh.cashier', p: 'NarhBita2026!' },
+        finance: { u: 'nbh.finance', p: 'NarhBita2026!' },
+        claims:  { u: 'nbh.claims',  p: 'NarhBita2026!' },
+        admin:   { u: 'nbh.admin',   p: 'NarhBita2026!' },
+        auditor: { u: 'nbh.auditor', p: 'NarhBita2026!' },
+      };
+      const c = creds[roleKey];
+      if (!c) return;
+      const uInput = document.getElementById('login-username');
+      const pInput = document.getElementById('login-password');
+      if (uInput) uInput.value = c.u;
+      if (pInput) pInput.value = c.p;
+      handleLoginSubmit();
     }
 
     window.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
+      updateGMTClock();
+      setInterval(updateGMTClock, 1000);
 
       const storedToken = localStorage.getItem('nbh_token');
       const storedUser = localStorage.getItem('nbh_user');

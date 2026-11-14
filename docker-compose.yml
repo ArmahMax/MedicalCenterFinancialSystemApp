@@ -43,7 +43,9 @@ services:
       PORT: 3050
       JWT_SECRET: ${JWT_SECRET:-nbh_finance_super_secret_jwt_key_2026_ghana_hospital}
     ports:
-      - "${PORT:-3050}:3050"
+      - "3050:3050"
+    volumes:
+      - ./backend/public:/app/public
     depends_on:
       db:
         condition: service_healthy
@@ -56,5 +58,4 @@ volumes:
 
 networks:
   narhbita_network:
-    name: narhbita_network
-    driver: bridge
+    external: true
